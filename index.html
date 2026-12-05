@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berbagi Itu Indah – E-Comic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+  VOICE: ceria, ramah anak SD kelas IV, seperti buku cerita bergambar.
+  IDEA: buku e-comic sekolah: tiap bagian adalah satu halaman buku dengan kartu besar.
+  PICTURE: cover, desain karakter, dan panel komik milik penulis; daftar isi berupa flowchart.
+  COLOUR and TYPE: langit biru muda, kartu putih bergaris biru tua, aksen kuning dan merah seragam SD; Fredoka + Nunito.
+  LAYOUT: bingkai 16:9 di tengah, navigasi besar di bawah.
+*/
+  :root{
+    --sky:#dcefff; --sky2:#b9dcfb; --navy:#1d4f91; --navy2:#163c70; --ink:#1f2a3c; --muted:#5d6b80;
+    --yellow:#ffc93c; --red:#e23b2e; --cream:#fffaf0; --white:#fff;
+    --bg:#f3efe6; --accent:#d8352a; --accent2:#f2b705; --paper:#efefef;
+  }
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0;height:100%}
+  body{font-family:"Nunito","Segoe UI",system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(120% 80% at 10% 0%,#ffffff 0%,var(--sky) 45%,var(--sky2) 100%);
+    display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;padding:14px;overflow-x:clip}
+  .wrap{width:min(100%, calc((100vh - 120px) * 16 / 9));width:min(100%, calc((100dvh - 120px) * 16 / 9));max-width:1240px;display:flex;flex-direction:column;gap:14px}
+  /* Sampul keras + tumpukan halaman */
+  .book{position:relative;padding:1.2% 1.6% 1.2% 2.6%;border-radius:16px;
+    background:linear-gradient(90deg,#0f2d57 0%,#1d4f91 4%,#2560a8 50%,#1d4f91 100%);
+    box-shadow:0 22px 44px rgba(16,40,80,.35),inset 0 0 0 3px rgba(255,255,255,.12)}
+  .book::before{content:"";position:absolute;left:1.1%;top:6%;bottom:6%;width:.35%;border-radius:4px;background:rgba(255,255,255,.18)}
+  .app{container-type:inline-size;position:relative;width:100%;aspect-ratio:16/9;border-radius:4px 8px 8px 4px;overflow:hidden;
+    background:var(--cream);perspective:2600px;
+    box-shadow:3px 3px 0 #f2ecdf,6px 6px 0 #e7e0cf,9px 8px 0 #dcd3bf,10px 10px 14px rgba(0,0,0,.25)}
+  .app::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:40;
+    background:linear-gradient(to right,rgba(40,30,15,.28) 0,rgba(40,30,15,.08) 1.6%,rgba(255,255,255,.12) 2.4%,rgba(255,255,255,0) 4.5%)}
+
+  /* ===== Halaman buku ===== */
+  .screen{position:absolute;inset:0;visibility:hidden;overflow:hidden;background:var(--cream);transform-origin:left center;
+    backface-visibility:hidden;will-change:transform}
+  .screen.on,.screen.stay{visibility:visible;z-index:1}
+  .screen:not(.on){pointer-events:none}
+  .screen:not(.on):not(.turn-fwd):not(.turn-back) .page{visibility:hidden !important}
+  .screen.turn-fwd,.screen.turn-back{visibility:visible;z-index:3;animation:bookTurn .9s cubic-bezier(.42,0,.3,1) both;box-shadow:0 0 40px rgba(0,0,0,.28)}
+  .screen.turn-back{animation-direction:reverse}
+  @keyframes bookTurn{0%{transform:rotateY(0) skewY(0)}45%{transform:rotateY(-50deg) skewY(-2deg)}100%{transform:rotateY(-100deg) skewY(0)}}
+  .shade,.ushade{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:30}
+  .shade{background:linear-gradient(to left,rgba(20,16,10,.45) 0%,rgba(20,16,10,.12) 35%,rgba(255,255,255,.18) 70%,rgba(20,16,10,0) 100%)}
+  .ushade{background:linear-gradient(to right,rgba(20,16,10,.38),rgba(20,16,10,0) 75%)}
+  .turn-fwd>.shade{animation:pShade .9s ease-in both}
+  .turn-back>.shade{animation:pShade .9s ease-out both reverse}
+  .under-fwd>.ushade{animation:pShade .9s ease-out both reverse}
+  .under-back>.ushade{animation:pShade .9s ease-in both}
+  @keyframes pShade{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion: reduce){ .screen.turn-fwd,.screen.turn-back,.shade,.ushade{animation-duration:.01s !important} }
+  .pno{position:absolute;bottom:1.1cqw;left:50%;transform:translateX(-50%);z-index:6;font-family:"Fredoka",sans-serif;font-weight:600;
+    color:#8a97aa;font-size:clamp(6px,1.1cqw,15px);letter-spacing:.05em}
+  .corner{position:absolute;bottom:0;z-index:24;width:5cqw;height:5cqw;min-width:34px;min-height:34px;border:0;padding:0;cursor:pointer;background:transparent}
+  .corner::before{content:"";position:absolute;inset:0;transition:transform .2s;filter:drop-shadow(-2px -2px 3px rgba(0,0,0,.15))}
+  .corner.nx{right:0}
+  .corner.nx::before{background:linear-gradient(135deg,transparent 50%,#e2d9c6 50%,#fffdf6 80%);transform-origin:right bottom;transform:scale(.7)}
+  .corner.pv{left:0}
+  .corner.pv::before{background:linear-gradient(225deg,transparent 50%,#e2d9c6 50%,#fffdf6 80%);transform-origin:left bottom;transform:scale(.7);filter:drop-shadow(2px -2px 3px rgba(0,0,0,.15))}
+  .corner:hover::before,.corner:focus-visible::before{transform:scale(1.1)}
+  .corner:focus-visible{outline:none}
+  .scr-bg{background:linear-gradient(180deg,#eaf5ff 0%,#fffaf0 100%)}
+  .scr-bg>:where(.flow,.card,.cp,.qs,.guide,.chars,.side-pic,.photo-slot,.empty-card,.guide-tip){z-index:1}
+  .scr-bg::before,.scr-bg::after{content:"";position:absolute;border-radius:50%;background:rgba(185,220,251,.55);pointer-events:none}
+  .scr-bg::before{width:34cqw;height:34cqw;left:-10cqw;top:-14cqw}
+  .scr-bg::after{width:28cqw;height:28cqw;right:-9cqw;bottom:-13cqw;background:rgba(255,201,60,.25)}
+  .head{position:absolute;left:4cqw;top:3cqw;display:flex;align-items:center;gap:1.2cqw;z-index:2}
+  .head .ribbon{font-family:"Fredoka",sans-serif;font-weight:700;color:#fff;background:var(--navy);font-size:clamp(6px,2.5cqw,34px);
+    padding:.5cqw 2cqw;border-radius:999px;box-shadow:0 .35cqw 0 var(--navy2);white-space:nowrap}
+  .head .tag{font-weight:800;color:var(--navy);background:var(--yellow);font-size:clamp(6px,1.3cqw,17px);padding:.4cqw 1.2cqw;border-radius:999px}
+  .card{background:#fff;border:max(2px,.25cqw) solid var(--navy);border-radius:2cqw;box-shadow:0 .6cqw 0 rgba(29,79,145,.18)}
+
+  /* Cover */
+  .full-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .cover-cta{position:absolute;left:50%;bottom:4.5cqw;transform:translateX(-50%);z-index:2}
+  .big-btn{border:0;cursor:pointer;font-family:"Fredoka",sans-serif;font-weight:700;color:#fff;background:var(--red);
+    font-size:clamp(6px,2.4cqw,32px);padding:1cqw 3.4cqw;border-radius:999px;box-shadow:0 .55cqw 0 #a3241b,0 1cqw 2cqw rgba(0,0,0,.2);
+    transition:transform .1s,box-shadow .1s}
+  .big-btn:active{transform:translateY(.4cqw);box-shadow:0 .15cqw 0 #a3241b}
+  .big-btn.blue{background:var(--navy);box-shadow:0 .55cqw 0 var(--navy2),0 1cqw 2cqw rgba(0,0,0,.15)}
+  .big-btn:focus-visible,.node:focus-visible,.nav button:focus-visible,.side button:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+  @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-.5cqw)}}
+  .cover-cta{animation:bob 2.2s ease-in-out infinite}
+
+  /* Daftar isi: flowchart */
+  .flow{position:absolute;inset:0}
+  .node{position:absolute;display:flex;align-items:center;gap:.9cqw;padding:0 1cqw;cursor:pointer;font:inherit;text-align:left;
+    background:#fff;border:max(2px,.25cqw) solid var(--navy);border-radius:1.6cqw;box-shadow:0 .5cqw 0 rgba(29,79,145,.22);
+    color:var(--navy);font-family:"Fredoka",sans-serif;font-weight:600;font-size:clamp(6px,1.72cqw,24px);line-height:1.1;transition:transform .15s,box-shadow .15s}
+  .node:hover{transform:translateY(-.3cqw);box-shadow:0 .8cqw 0 rgba(29,79,145,.22)}
+  .node svg{flex:none;width:4cqw;height:4cqw}
+  .node .num{position:absolute;top:-1.3cqw;left:-1.3cqw;width:3cqw;height:3cqw;border-radius:50%;background:var(--yellow);color:var(--navy);
+    display:grid;place-items:center;font-size:clamp(6px,1.5cqw,20px);font-weight:700;border:max(2px,.2cqw) solid var(--navy)}
+  .node .pg{display:block;font-family:"Nunito",sans-serif;font-weight:800;font-size:clamp(6px,1.25cqw,17px);color:var(--red);margin-top:.15cqw}
+  .node .empty{display:block;font-family:"Nunito",sans-serif;font-weight:800;font-size:clamp(6px,.95cqw,13px);color:var(--muted);margin-top:.2cqw}
+  .sub{position:absolute;background:#eaf4ff;border:max(2px,.25cqw) solid var(--navy);border-radius:2cqw;overflow:hidden;box-shadow:0 .5cqw 0 rgba(29,79,145,.22)}
+  .sub .sub-h{background:var(--navy);color:#fff;font-family:"Fredoka",sans-serif;font-weight:700;font-size:clamp(6px,2.1cqw,28px);padding:1cqw 1.8cqw}
+  .sub .items{display:flex;flex-direction:column;gap:.9cqw;padding:1.1cqw 1.6cqw}
+  .sub .items .node{position:relative;height:5.2cqw;flex:none}
+  .sub .items .node .num{position:static;flex:none;width:3cqw;height:3cqw}
+  .sub .items .node svg{width:3.8cqw;height:3.8cqw}
+  .arr{position:absolute;background:var(--navy);pointer-events:none}
+  .arr.h{height:max(3px,.4cqw)}
+  .arr.v{width:max(3px,.4cqw)}
+  .arr::after{content:"";position:absolute;border:solid transparent}
+  .arr.h.r::after{right:-.2cqw;top:50%;transform:translateY(-50%);border-width:.8cqw 0 .8cqw 1.2cqw;border-left-color:var(--navy)}
+  .arr.h.l::after{left:-.2cqw;top:50%;transform:translateY(-50%);border-width:.8cqw 1.2cqw .8cqw 0;border-right-color:var(--navy)}
+  .arr.v::after{bottom:-.2cqw;left:50%;transform:translateX(-50%);border-width:1.2cqw .8cqw 0 .8cqw;border-top-color:var(--navy)}
+  .flow-note{position:absolute;left:4cqw;bottom:2.6cqw;font-size:clamp(6px,1.3cqw,17px);color:var(--muted);font-weight:700}
+
+  /* Teks */
+  .text-card{position:absolute;padding:2.4cqw 3cqw;overflow:auto}
+  .text-card h2{margin:0 0 1cqw;font-family:"Fredoka",sans-serif;color:var(--navy);font-size:clamp(6px,2.6cqw,36px);line-height:1.1}
+  .text-card p{margin:0 0 .9cqw;font-size:clamp(6px,1.38cqw,18px);line-height:1.5}
+  .text-card .hello{font-family:"Fredoka",sans-serif;font-weight:600;color:var(--red);font-size:clamp(6px,2cqw,26px)}
+  .text-card .closing{font-weight:800;color:var(--navy)}
+  .side-pic{position:absolute;overflow:hidden;border-radius:2cqw;border:max(2px,.25cqw) solid var(--navy);box-shadow:0 .6cqw 0 rgba(29,79,145,.18);background:#fff}
+  .side-pic img{width:100%;height:100%;object-fit:cover;display:block}
+  .empty-card{position:absolute;left:12cqw;right:12cqw;top:13cqw;bottom:6cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqw;
+    border:max(2px,.3cqw) dashed #9db8da;border-radius:2.4cqw;background:rgba(255,255,255,.7);text-align:center;color:var(--muted)}
+  .empty-card svg{width:7cqw;height:7cqw}
+  .empty-card b{font-family:"Fredoka",sans-serif;font-size:clamp(6px,2.4cqw,32px);color:var(--navy)}
+  .empty-card span{font-size:clamp(6px,1.5cqw,20px);font-weight:700}
+
+  /* Cara penggunaan */
+  .guide{position:absolute;left:4cqw;right:4cqw;top:9.6cqw;bottom:6.4cqw;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:1.6cqw}
+  .g{background:#fff;border:max(2px,.25cqw) solid var(--navy);border-radius:1.8cqw;box-shadow:0 .5cqw 0 rgba(29,79,145,.18);padding:1.6cqw;display:flex;gap:1.2cqw;align-items:flex-start}
+  .g b{flex:none;width:4.2cqw;height:4.2cqw;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;
+    font-family:"Fredoka",sans-serif;font-size:clamp(6px,2.2cqw,30px)}
+  .g:nth-child(even) b{background:var(--navy)}
+  .g h4{margin:.2cqw 0 .7cqw;font-family:"Fredoka",sans-serif;color:var(--navy);font-size:clamp(6px,2.05cqw,28px);line-height:1.1}
+  .g p{margin:0;font-size:clamp(6px,1.62cqw,22px);line-height:1.45;font-weight:700}
+  .g em{font-style:normal;color:var(--red)}
+  .guide-tip{position:absolute;left:4cqw;right:4cqw;bottom:2.4cqw;text-align:center;font-weight:800;color:var(--navy);font-size:clamp(6px,1.35cqw,18px);
+    background:var(--yellow);border-radius:999px;padding:.6cqw 2cqw}
+
+  /* Karakter */
+  .chars{position:absolute;left:4cqw;right:4cqw;top:9.5cqw;bottom:2.4cqw;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6cqw}
+  .char{position:relative;border:max(2px,.25cqw) solid var(--navy);border-radius:1.6cqw;overflow:hidden;background:#efece4;cursor:zoom-in;padding:0;font:inherit;
+    box-shadow:0 .5cqw 0 rgba(29,79,145,.2);transition:transform .15s}
+  .char:hover{transform:translateY(-.3cqw)}
+  .char img{width:100%;height:100%;object-fit:contain;display:block}
+  .char .lbl{position:absolute;right:1cqw;bottom:1cqw;background:var(--navy);color:#fff;font-family:"Fredoka",sans-serif;font-weight:600;
+    font-size:clamp(6px,1.3cqw,17px);padding:.35cqw 1.1cqw;border-radius:999px}
+  .lightbox{position:absolute;inset:0;z-index:30;background:rgba(17,32,58,.82);display:none;align-items:center;justify-content:center;padding:3cqw;cursor:zoom-out}
+  .lightbox.show{display:flex;animation:fade .3s ease}
+  .lightbox img{max-width:100%;max-height:100%;border-radius:1.4cqw;box-shadow:0 2cqw 4cqw rgba(0,0,0,.4)}
+  .lightbox .x{position:absolute;top:1.6cqw;right:1.6cqw;border:0;background:#fff;color:var(--navy);font-weight:800;font-size:clamp(6px,1.4cqw,18px);
+    padding:.6cqw 1.4cqw;border-radius:999px;cursor:pointer}
+
+  /* CP ATP */
+  .cp{position:absolute;left:4cqw;right:4cqw;top:10cqw;bottom:3cqw;display:grid;grid-template-columns:1fr 1fr;gap:2cqw}
+  .cp .card{padding:2cqw 2.4cqw;overflow:auto;position:relative}
+  .cp h3{margin:0 0 1.2cqw;font-family:"Fredoka",sans-serif;color:#fff;background:var(--red);display:inline-block;font-size:clamp(6px,1.9cqw,25px);
+    padding:.4cqw 1.6cqw;border-radius:999px}
+  .cp .card.atp h3{background:var(--navy)}
+  .cp p,.cp li{font-size:clamp(6px,1.55cqw,20px);line-height:1.55}
+  .cp p{margin:0 0 1cqw}
+  .cp ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:1cqw;counter-reset:a}
+  .cp li{counter-increment:a;display:grid;grid-template-columns:auto 1fr;gap:1cqw;align-items:start}
+  .cp li::before{content:counter(a);width:2.6cqw;height:2.6cqw;border-radius:50%;background:var(--yellow);color:var(--navy);display:grid;place-items:center;
+    font-family:"Fredoka",sans-serif;font-weight:700;font-size:clamp(6px,1.4cqw,18px);border:max(2px,.2cqw) solid var(--navy)}
+  .cp .go{margin-top:1.4cqw}
+
+  /* Pertanyaan */
+  .qs{position:absolute;left:4cqw;right:4cqw;top:10cqw;bottom:2.6cqw;display:flex;flex-direction:column;gap:1.1cqw}
+  .q{flex:1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1.6cqw;background:#fff;border:max(2px,.25cqw) solid var(--navy);border-radius:1.6cqw;
+    padding:.6cqw 2cqw .6cqw 1cqw;box-shadow:0 .4cqw 0 rgba(29,79,145,.18)}
+  .q b{width:4.4cqw;height:4.4cqw;border-radius:50%;display:grid;place-items:center;font-family:"Fredoka",sans-serif;font-size:clamp(6px,2.2cqw,30px);
+    color:#fff;background:var(--red)}
+  .q:nth-child(even) b{background:var(--navy)}
+  .q p{margin:0;font-size:clamp(6px,1.55cqw,20px);line-height:1.4;font-weight:700}
+
+  /* Biografi */
+  .photo-slot{position:absolute;left:5cqw;top:12cqw;width:24cqw;height:30cqw;border:max(2px,.3cqw) dashed #9db8da;border-radius:2cqw;background:rgba(255,255,255,.7);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;color:var(--muted);font-weight:800;font-size:clamp(6px,1.3cqw,17px);text-align:center}
+  .photo-slot svg{width:8cqw;height:8cqw}
+
+  /* ===== Layar komik: mode fokus ===== */
+  .komik{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:1.2cqw;
+    background:radial-gradient(90% 90% at 50% 50%,#24426e 0%,#13233d 100%)}
+  .stage-box{height:100%;aspect-ratio:4/3;flex:none;max-width:100%}
+  .k-btn{position:absolute;z-index:8;width:clamp(34px,4.2cqw,56px);height:clamp(34px,4.2cqw,56px);border-radius:50%;border:0;cursor:pointer;
+    display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff;transition:background .2s,opacity .2s;opacity:.75}
+  .k-btn:hover,.k-btn:focus-visible{background:rgba(255,255,255,.3);opacity:1;outline:none}
+  .k-btn svg{width:55%;height:55%}
+  .k-btn:disabled{opacity:.25;cursor:default}
+  .k-exit{left:1.6cqw;top:1.6cqw} .k-full{right:1.6cqw;top:1.6cqw}
+  .k-prev{left:1.6cqw;bottom:1.6cqw} .k-replay{right:1.6cqw;bottom:1.6cqw}
+  .k-hidden{display:none}
+  body.komik-on .nav{visibility:hidden}
+  .app:fullscreen{border-radius:0;box-shadow:none;perspective:none;width:100vw;height:100vh;aspect-ratio:auto;max-width:none}
+  .app:fullscreen .screen:not(#scr-komik){display:none}
+
+  /* ===== Navigasi bawah ===== */
+  .nav{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .nav button{border:0;cursor:pointer;font-family:"Fredoka",sans-serif;font-weight:600;font-size:clamp(14px,1.6vw,19px);padding:10px 18px;border-radius:999px;
+    background:#fff;color:var(--navy);box-shadow:0 3px 0 rgba(29,79,145,.3),0 0 0 2px var(--navy) inset;min-height:44px}
+  .nav button.primary{background:var(--navy);color:#fff;box-shadow:0 3px 0 var(--navy2)}
+  .nav button:disabled{opacity:.35;cursor:default}
+  .nav .where{flex:1;text-align:center;font-family:"Fredoka",sans-serif;font-weight:600;color:var(--navy);font-size:clamp(13px,1.5vw,18px)}
+  .nav .where small{display:block;font-family:"Nunito",sans-serif;font-weight:800;color:var(--muted);font-size:12px}
+  @media (max-width:600px){ .nav button{padding:8px 12px} .nav .home-lbl{display:none} }
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion: reduce){ .cover-cta{animation:none} }
+
+  /* ===== Komik (pembaca panel) ===== */
+  /* Transisi balik halaman seperti kertas */
+  .stage{perspective:2600px}
+  .page{position:absolute;inset:0;visibility:hidden;background:var(--paper);transform-origin:left center;
+    transform-style:preserve-3d;backface-visibility:hidden;will-change:transform}
+  .page.active{visibility:visible;z-index:1}
+  .page::after,.page::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;z-index:4}
+  .page::after{background:linear-gradient(to left, rgba(20,16,10,.45) 0%, rgba(20,16,10,.12) 35%, rgba(255,255,255,.18) 70%, rgba(20,16,10,0) 100%)}
+  .page::before{background:linear-gradient(to right, rgba(20,16,10,.38), rgba(20,16,10,0) 75%)}
+  .stage{--td:.95s}
+  .page.turn-fwd,.page.turn-back{visibility:visible;z-index:3;animation-duration:var(--td);animation-fill-mode:both;
+    animation-timing-function:cubic-bezier(.42,0,.3,1)}
+  .page.turn-back{animation-direction:reverse}
+  .page.turn-fwd::after,.page.turn-back::after{animation:shadeIn var(--td) ease-in both}
+  .page.turn-back::after{animation-direction:reverse}
+  .page.under-fwd::before{animation:underFwd var(--td) ease-out both}
+  .page.under-back::before{animation:underFwd var(--td) ease-in both reverse}
+  .page.demo .mask{opacity:0}
+  /* 1. Buku: dibalik dari tepi kiri */
+  .stage[data-fx="buku"] .page{transform-origin:left center}
+  .stage[data-fx="buku"] .page.turn-fwd,.stage[data-fx="buku"] .page.turn-back{animation-name:fxBook;box-shadow:0 0 40px rgba(0,0,0,.25)}
+  @keyframes fxBook{0%{transform:rotateY(0) skewY(0)}45%{transform:rotateY(-50deg) skewY(-2deg)}100%{transform:rotateY(-100deg) skewY(0)}}
+  /* 2. Lipat sudut: sudut kanan bawah dilipat */
+  .stage[data-fx="sudut"] .page.turn-fwd,.stage[data-fx="sudut"] .page.turn-back{animation-name:fxCurl}
+  .stage[data-fx="sudut"] .page.turn-fwd::after,.stage[data-fx="sudut"] .page.turn-back::after{display:none}
+  @keyframes fxCurl{0%{clip-path:polygon(0 0,100% 0,100% 100%,100% 100%,0 100%)}50%{clip-path:polygon(0 0,100% 0,100% 0,0 100%,0 100%)}100%{clip-path:polygon(0 0,0 0,0 0,0 0,0 0)}}
+  #flap{position:absolute;inset:0;z-index:4;pointer-events:none;visibility:hidden;
+    background:linear-gradient(135deg,#cfc9bd 0%,#f4f1ea 30%,#fffdf8 52%,#e3ddd1 78%,#bfb8aa 100%)}
+  #flap.on{visibility:visible;animation:flapCurl var(--td) cubic-bezier(.42,0,.3,1) both}
+  #flap.on.rev{animation-direction:reverse}
+  @keyframes flapCurl{0%{clip-path:polygon(100% 100%,100% 100%,100% 100%)}50%{clip-path:polygon(100% 0,0 100%,0 0)}100%{clip-path:polygon(0 0,0 0,0 0)}}
+  /* 3. Kalender: dibalik ke atas */
+  .stage[data-fx="kalender"] .page{transform-origin:center top}
+  .stage[data-fx="kalender"] .page::after{background:linear-gradient(to top, rgba(20,16,10,.45), rgba(20,16,10,.1) 45%, rgba(20,16,10,0))}
+  .stage[data-fx="kalender"] .page.turn-fwd,.stage[data-fx="kalender"] .page.turn-back{animation-name:fxCal;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+  @keyframes fxCal{0%{transform:rotateX(0)}100%{transform:rotateX(100deg)}}
+  /* 4. Geser: lembaran ditarik ke samping */
+  .stage[data-fx="geser"]{--td:.8s}
+  .stage[data-fx="geser"] .page.turn-fwd,.stage[data-fx="geser"] .page.turn-back{animation-name:fxSlide;box-shadow:12px 0 30px rgba(0,0,0,.3)}
+  .stage[data-fx="geser"] .page.turn-fwd::after,.stage[data-fx="geser"] .page.turn-back::after{display:none}
+  @keyframes fxSlide{0%{transform:translateX(0) rotate(0)}100%{transform:translateX(-112%) rotate(-5deg)}}
+  /* 5. Terbang: kertas terangkat lalu melayang pergi */
+  .stage[data-fx="terbang"]{--td:1.05s}
+  .stage[data-fx="terbang"] .page.turn-fwd,.stage[data-fx="terbang"] .page.turn-back{animation-name:fxFly;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+  .stage[data-fx="terbang"] .page.turn-fwd::after,.stage[data-fx="terbang"] .page.turn-back::after{display:none}
+  @keyframes fxFly{0%{transform:none}35%{transform:translate(-3%,-5%) rotate(-3deg) scale(1.04)}100%{transform:translate(-125%,-30%) rotate(-28deg) scale(.9)}}
+  @keyframes shadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes shadeOut{from{opacity:1}to{opacity:0}}
+  @keyframes underFwd{from{opacity:1}to{opacity:0}}
+  @keyframes underBack{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion: reduce){
+    .page.turn-fwd,.page.turn-back,.page.turn-fwd::after,.page.turn-back::after,.page.under-fwd::before,.page.under-back::before,#flap.on{animation-duration:.01s}
+  }
+  .page img.panel{position:absolute;display:block;object-fit:cover}
+  .page .title{position:absolute;left:2.5%;top:5.6%;width:48.1%;padding-bottom:1.1%;border-bottom:max(1px,.3cqw) solid #333;
+    font-family:"Archivo Black","Arial Black",sans-serif;font-size:3.85cqw;line-height:1;color:#333;letter-spacing:-.01em;white-space:nowrap}
+  .mask{position:absolute;background:var(--paper);border:2px dashed #c9c9c9;border-radius:3px;
+    transition:opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:center}
+  .mask.revealed{opacity:0;transform:scale(1.04);pointer-events:none}
+  .mask.next::after{content:"klik";font-weight:800;font-size:clamp(9px,1.92cqw,16px);color:#9a9a9a;letter-spacing:.06em;
+    animation:pulse 1.4s ease-in-out infinite}
+  .mask.next{border-color:var(--accent2)}
+  @keyframes pulse{0%,100%{opacity:.35;transform:scale(.95)}50%{opacity:1;transform:scale(1.05)}}
+  .focus{position:absolute;border:3px solid var(--accent2);border-radius:4px;pointer-events:none;
+    box-shadow:0 0 0 4px rgba(242,183,5,.25);transition:all .4s cubic-bezier(.2,.8,.2,1);opacity:0}
+  .focus.on{opacity:1}
+  .focus.speaking{animation:glow 1s ease-in-out infinite}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 4px rgba(242,183,5,.25)}50%{box-shadow:0 0 0 9px rgba(242,183,5,.12)}}
+
+  .cover{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    background:linear-gradient(160deg,#fff7e0 0%,#fde3d9 55%,#dcebff 100%);text-align:center;padding:24px;transition:opacity .5s}
+  .cover.hide{opacity:0;pointer-events:none}
+  .cover h1{margin:0;font-size:clamp(9px,7.2cqw,64px);font-weight:900;letter-spacing:.02em;line-height:1.05}
+  .cover h1 span{color:var(--accent)}
+  .cover p{margin:0;color:var(--muted);font-size:clamp(9px,2.16cqw,18px);max-width:34em}
+  .btn-start{border:0;background:var(--accent);color:#fff;font:inherit;font-weight:800;font-size:clamp(9px,2.4cqw,20px);
+    padding:14px 30px;border-radius:999px;cursor:pointer;box-shadow:0 6px 0 #a3241b;transition:transform .1s, box-shadow .1s}
+  .btn-start:active{transform:translateY(4px);box-shadow:0 2px 0 #a3241b}
+  .end{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    background:rgba(255,250,240,.94);text-align:center;padding:24px}
+  .end.show{display:flex;animation:fade .5s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .end h2{margin:0;font-size:clamp(9px,5.4cqw,48px);font-weight:900}
+  .end p{margin:0;color:var(--muted);font-size:clamp(9px,2.16cqw,18px);max-width:30em}
+  .stage{container-type:inline-size;position:relative;width:100%;aspect-ratio:4/3;background:var(--paper);overflow:hidden;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+  .stage{border-radius:1.2cqw;box-shadow:0 0 0 max(2px,.3cqw) var(--navy),0 1cqw 2cqw rgba(29,79,145,.2)}
+
+
+  /* Layar kecil (HP): tulisan panjang lebih besar, kotak bisa digulir */
+  @container (max-width: 760px){
+    .text-card p{font-size:2cqw}
+    .text-card .hello{font-size:2.6cqw}
+    .cp p,.cp li{font-size:2cqw}
+    .q p{font-size:1.95cqw;line-height:1.3}
+    .qs{overflow:auto}
+    .q{flex:none;min-height:7.6cqw}
+    .g p{font-size:1.95cqw}
+    .g h4{font-size:2.3cqw}
+    .g{overflow:auto}
+    .guide-tip{font-size:1.8cqw}
+  }
+  /* ===== Laptop & HP ===== */
+  .fs-btn{display:none}
+  .rotate-tip{display:none}
+  @media (max-height:560px){
+    body{padding:6px 10px}
+    .wrap{gap:6px;width:min(100%, calc((100vh - 58px) * 16 / 9));width:min(100%, calc((100dvh - 58px) * 16 / 9))}
+    .book{padding:.7% 1% .7% 1.8%;border-radius:10px}
+    .nav button{min-height:38px;padding:4px 14px;font-size:14px}
+    .nav .where{font-size:13px}
+    .nav .where small{display:none}
+  }
+  @media (max-width:700px){
+    body{padding:8px}
+    .nav{gap:6px}
+    .nav button{padding:6px 12px;font-size:14px}
+    .nav .lbl{display:none}
+    .book{padding:1% 1.2% 1% 2.2%;border-radius:10px}
+  }
+  @media (orientation:portrait) and (max-width:820px){
+    body{flex-direction:column;justify-content:center;gap:12px}
+    .rotate-tip{display:flex;align-items:center;gap:10px;max-width:520px;background:#fff;border:2px solid var(--navy);border-radius:16px;
+      padding:10px 14px;color:var(--navy);font-weight:800;font-size:14px;box-shadow:0 4px 0 rgba(29,79,145,.2)}
+    .rotate-tip svg{flex:none;width:34px;height:34px;animation:tilt 2.4s ease-in-out infinite}
+    .rotate-tip button{margin-left:auto;border:0;background:var(--sky);color:var(--navy);font-weight:800;border-radius:999px;padding:6px 10px;cursor:pointer}
+    .rotate-tip.hide{display:none}
+    .wrap{width:100%}
+  }
+  @keyframes tilt{0%,30%{transform:rotate(0)}55%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+  :root:fullscreen body{padding:4px}
+</style>
+</head>
+<body>
+<div class="rotate-tip" id="rotateTip"><svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.8" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="#dcefff"/><path d="M11 18.5h2" stroke-linecap="round"/></svg><span>Putar HP-mu ke posisi mendatar supaya buku tampil lebih besar.</span><button id="tipClose" aria-label="Tutup saran">OK</button></div>
+<div class="wrap">
+<div class="book">
+<main class="app" id="app">
+
+  <!-- 1. COVER -->
+  <section class="screen" data-name="Cover" data-group="Cover">
+    <img class="full-img" src="media/cover1.jpg" alt="Cover e-comic Berbagi Itu Indah, disusun oleh Putri Mayang Sari">
+    <div class="cover-cta"><button class="big-btn" data-go="next">Ayo Mulai!</button></div>
+  </section>
+
+  <!-- 1b. COVER: identitas -->
+  <section class="screen" data-name="Cover (identitas)" data-group="Cover">
+    <img class="full-img" src="media/cover2.jpg" alt="Dibimbing oleh Dr. Mahmud Yunus, M.Pd. dan Dr. Uswatun Hasanah, M.Pd. Pengembangan Media E-Comic berbasis literasi sosial untuk meningkatkan Kepedulian Sosial Kelas IV Sekolah Dasar">
+  </section>
+
+  <!-- 2. DAFTAR ISI -->
+  <section class="screen scr-bg" data-name="Daftar Isi" data-group="Daftar Isi">
+    <div class="head"><span class="ribbon">Daftar Isi</span><span class="tag">Klik kotak untuk membuka halamannya</span></div>
+    <div class="flow" id="flow"></div>
+    
+  </section>
+
+  <!-- 3. KATA PENGANTAR -->
+  <section class="screen scr-bg" data-name="Kata Pengantar" data-group="Kata Pengantar">
+    <div class="head"><span class="ribbon">Kata Pengantar</span></div>
+    <div class="side-pic" style="left:4cqw;top:10cqw;width:30cqw;bottom:3cqw"><img src="scene/s26.jpg" alt="Rani, Andi, Siti, dan Budi mengerjakan poster bersama"></div>
+    <div class="card text-card" style="left:37cqw;right:4cqw;top:10cqw;bottom:3cqw">
+      <p class="hello">Halo, teman-teman merdeka!</p>
+      <p>Selamat datang di E-Comic tentang gotong royong! Melalui komik digital ini, teman-teman akan diajak mengikuti cerita yang menarik dan belajar tentang pentingnya gotong royong serta kepedulian terhadap sesama.</p>
+      <p>Dalam komik ini, teman-teman akan belajar bagaimana cara membantu orang lain, bekerja sama, menghargai perasaan teman, dan peduli terhadap keadaan di sekitar kita. Teman-teman juga akan diajak memahami bahwa setiap orang membutuhkan bantuan dan perhatian dari orang lain.</p>
+      <p>Yuk, baca ceritanya dengan saksama, pahami setiap kejadian, dan temukan pelajaran berharga di dalamnya! Setelah membaca komik ini, diharapkan teman-teman dapat menerapkan sikap gotong royong dan peduli terhadap sesama, baik di rumah, di sekolah, maupun di lingkungan masyarakat.</p>
+      <p>Selamat membaca dan belajar!</p>
+      <p class="closing">Jadilah anak yang peduli, suka menolong, dan selalu semangat bergotong royong!</p>
+    </div>
+  </section>
+
+  <!-- 4. CARA PENGGUNAAN -->
+  <section class="screen scr-bg" data-name="Cara Penggunaan" data-group="Cara Penggunaan">
+    <div class="head"><span class="ribbon">Cara Penggunaan</span><span class="tag">Yuk, baca petunjuknya dulu!</span></div>
+    <div class="guide">
+      <div class="g"><b>1</b><div><h4>Balik halaman</h4><p>Klik tombol <em>Berikutnya</em> atau sudut kertas di pojok kanan bawah. Di tablet, geser layar ke kiri.</p></div></div>
+      <div class="g"><b>2</b><div><h4>Kembali ke halaman sebelumnya</h4><p>Klik tombol <em>Sebelumnya</em> atau sudut kertas di pojok kiri bawah. Di tablet, geser layar ke kanan.</p></div></div>
+      <div class="g"><b>3</b><div><h4>Pilih bagian di Daftar Isi</h4><p>Klik tombol <em>Daftar Isi</em>, lalu klik kotak bagian yang ingin kamu buka.</p></div></div>
+      <div class="g"><b>4</b><div><h4>Baca komiknya</h4><p>Klik <em>Mulai Membaca</em>. Setiap kamu klik komik, gambar berikutnya muncul dan tokohnya berbicara.</p></div></div>
+      <div class="g"><b>5</b><div><h4>Tombol kecil di komik</h4><p>◀ gambar sebelumnya &nbsp;·&nbsp; 🔊 dengar lagi &nbsp;·&nbsp; ⛶ layar penuh &nbsp;·&nbsp; ✕ keluar dari komik.</p></div></div>
+      <div class="g"><b>6</b><div><h4>Jawab pertanyaan</h4><p>Setelah membaca, jawab <em>Pertanyaan Pemantik</em> dan diskusikan bersama teman dan guru.</p></div></div>
+    </div>
+    <div class="guide-tip">Nyalakan speaker atau pakai earphone supaya suara tokoh terdengar jelas.</div>
+  </section>
+
+  <!-- 5. PENGENALAN KARAKTER -->
+  <section class="screen" data-name="Pengenalan Karakter" data-group="Pengenalan Karakter">
+    <img class="full-img" src="media/karakter.jpg" alt="Kenalan dengan para karakter: Siti, Budi, Rani, dan Andi">
+  </section>
+
+  <!-- 6. SUBBAB I: CP / ATP -->
+  <section class="screen scr-bg" data-name="CP / ATP" data-group="Subbab I · Keindahan Peduli">
+    <div class="head"><span class="ribbon">Subbab I · Keindahan Peduli</span><span class="tag">1 · CP / ATP</span></div>
+    <div class="cp">
+      <div class="card">
+        <h3>Capaian Pembelajaran</h3>
+        <p>Siswa mampu mengidentifikasi makna sila-sila Pancasila dan penerapannya di kehidupan sehari-hari.</p>
+        <p>Siswa mampu menunjukkan perilaku bekerja sama dalam keberagaman suku bangsa, sosial, dan budaya yang mencerminkan persatuan dan kesatuan di lingkungan sekitar.</p>
+      </div>
+      <div class="card atp">
+        <h3>Alur Tujuan Pembelajaran</h3>
+        <ol>
+          <li>Siswa mampu menjelaskan makna berbagi sebagai bentuk kepedulian sosial.</li>
+          <li>Siswa mampu mengidentifikasi contoh perilaku berbagi dalam kehidupan sehari-hari.</li>
+          <li>Siswa mampu menunjukkan sikap kepedulian dan berbagi kepada teman, guru, maupun lingkungan.</li>
+        </ol>
+        <div class="go"><button class="big-btn" data-go="next">Baca Komik ▶</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. SUBBAB I: KOMIK -->
+  <section class="screen" data-name="Komik" data-group="Subbab I · Keindahan Peduli" id="scr-komik">
+    <div class="komik">
+      <div class="stage-box">
+        <div class="stage" id="stage" data-fx="buku" aria-label="Komik interaktif, klik untuk lanjut">
+          <div class="cover" id="cover">
+            <h1>BERBAGI <span>ITU</span> INDAH</h1>
+            <p>Klik layar untuk memunculkan panel berikutnya dan mendengar suaranya.</p>
+            <button class="btn-start" id="startBtn">▶ Mulai Membaca</button>
+          </div>
+          <div class="end" id="end">
+            <h2>Tamat!</h2>
+            <p>Berbagi bukan hanya tentang memberikan barang, tetapi juga tentang kepedulian dan kemauan untuk membantu sesama.</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+              <button class="btn-start" id="againBtn" style="background:#fff;color:#1d4f91;box-shadow:0 6px 0 #9db8da">↺ Baca Lagi</button>
+              <button class="btn-start" id="toQBtn">Lanjut: Pertanyaan ▶</button>
+            </div>
+          </div>
+          <div id="flap"></div>
+          <div class="focus" id="focus"></div>
+        </div>
+      </div>
+      <button class="k-btn k-exit" id="kExit" aria-label="Keluar dari komik" title="Keluar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="k-btn k-full" id="kFull" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="k-btn k-prev" id="prevBtn" aria-label="Panel sebelumnya" title="Kembali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="k-btn k-replay" id="replayBtn" aria-label="Putar ulang suara" title="Ulangi suara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button>
+      <div class="k-hidden"><button id="nextBtn"></button><div id="dots"></div><div id="hint"></div></div>
+    </div>
+  </section>
+
+  <!-- 8. SUBBAB I: PERTANYAAN PEMANTIK -->
+  <section class="screen scr-bg" data-name="Pertanyaan Pemantik" data-group="Subbab I · Keindahan Peduli">
+    <div class="head"><span class="ribbon">Pertanyaan Pemantik</span><span class="tag">Yuk, pikirkan dan diskusikan!</span></div>
+    <div class="qs">
+      <div class="q"><b>1</b><p>Pernahkah kalian melihat teman yang tidak memiliki perlengkapan sekolah selengkap teman-temannya? Bagaimana sikap kalian terhadap teman tersebut?</p></div>
+      <div class="q"><b>2</b><p>Bagaimana perasaan kalian jika diejek oleh teman karena tidak memiliki barang seperti yang dimiliki orang lain?</p></div>
+      <div class="q"><b>3</b><p>Menurut kalian, mengapa kita tidak boleh mengejek teman yang memiliki keadaan berbeda?</p></div>
+      <div class="q"><b>4</b><p>Apa yang dapat kalian lakukan ketika melihat teman mengalami kesulitan atau membutuhkan bantuan?</p></div>
+      <div class="q"><b>5</b><p>Mengapa berbagi dengan teman merupakan salah satu bentuk kepedulian sosial?</p></div>
+    </div>
+  </section>
+
+  <!-- 9. BIOGRAFI PENULIS -->
+  <section class="screen scr-bg" data-name="Biografi Penulis" data-group="Biografi Penulis">
+    <div class="head"><span class="ribbon">Tentang Penulis</span></div>
+    <div class="photo-slot">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#9db8da" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1.2-4 4.1-6 7.5-6s6.3 2 7.5 6"/></svg>
+      Foto penulis<br>(belum ada)
+    </div>
+    <div class="card text-card" style="left:33cqw;right:4cqw;top:10cqw;bottom:4cqw">
+      <p class="hello">Halo, teman-teman!</p>
+      <p>Perkenalkan, saya <b>Putri Mayang Sari</b>. Saya merupakan mahasiswa S2 Pendidikan Pancasila di Universitas Negeri Jakarta, saya juga merupakan alumni S1 PGSD Universitas Negeri Medan. Saya senang mempelajari dunia pendidikan dan mengembangkan media pembelajaran yang menarik serta menyenangkan.</p>
+      <p>E-comic ini dibuat untuk mengajak teman-teman belajar tentang pentingnya berbagi, saling membantu, menghargai, dan peduli terhadap sesama. Semoga cerita dalam e-comic ini dapat memberikan pengalaman belajar yang menyenangkan serta menginspirasi teman-teman untuk menerapkan sikap baik dalam kehidupan sehari-hari.</p>
+      <p class="closing">Selamat membaca dan jadilah anak yang selalu peduli!</p>
+    </div>
+  </section>
+
+  <!-- 10. COVER PENUTUP -->
+  <section class="screen" data-name="Cover Penutup" data-group="Cover Penutup">
+    <img class="full-img" src="media/cover3.jpg" alt="Terima kasih, sampai jumpa di pembelajaran berikutnya!">
+    <div class="cover-cta"><button class="big-btn blue" data-go="0">↺ Baca Lagi dari Awal</button></div>
+  </section>
+
+</main>
+</div>
+<nav class="nav" aria-label="Navigasi e-comic">
+  <button id="homeBtn" aria-label="Daftar isi">☰ <span class="home-lbl">Daftar Isi</span></button>
+  <button id="backBtn" aria-label="Halaman sebelumnya">◀<span class="lbl"> Sebelumnya</span></button>
+  <div class="where" id="where"></div>
+  <button id="fsBtn" class="fs-btn" aria-label="Layar penuh" title="Layar penuh">⛶</button>
+  <button id="fwdBtn" class="primary" aria-label="Halaman berikutnya"><span class="lbl">Berikutnya </span>▶</button>
+</nav>
+</div>
+
+<script>
+{
+/* ===== Flowchart daftar isi ===== */
+const ICON = {
+  cover:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="#dcefff"/><path d="M3 16l5-5 4 4 3-3 6 6" stroke-linecap="round"/><circle cx="16" cy="8.5" r="1.6" fill="#ffc93c"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" fill="#fff"/><path d="M9 8.5h8M9 12h8M9 15.5h8"/><circle cx="6.6" cy="8.5" r=".6" fill="#1d4f91"/><circle cx="6.6" cy="12" r=".6" fill="#1d4f91"/><circle cx="6.6" cy="15.5" r=".6" fill="#1d4f91"/></svg>',
+  pencil:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3.5h10l4 4v13H5z" fill="#fff"/><path d="M8 10h7M8 13.5h5"/><path d="M13.5 19.5l7-7 1.6 1.6-7 7-2.2.6z" fill="#ffc93c"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.8" stroke-linejoin="round"><path d="M3 17c3-1.4 6-1.4 9 0 3-1.4 6-1.4 9 0v3c-3-1.4-6-1.4-9 0-3-1.4-6-1.4-9 0z" fill="#dcefff"/><circle cx="12" cy="8.5" r="3.2" fill="#ffc93c"/><path d="M12 3v1.6M12 12.4V14M7.5 8.5h1.6M15 8.5h1.6M8.9 5.4l1.1 1.1M14 10.5l1.1 1.1M8.9 11.6l1.1-1.1M14 6.5l1.1-1.1" stroke-linecap="round"/></svg>',
+  people:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.6"><circle cx="7" cy="9" r="2.6" fill="#ffc93c"/><circle cx="17" cy="9" r="2.6" fill="#ffc93c"/><circle cx="12" cy="7.5" r="2.8" fill="#fff"/><path d="M2.5 19c.5-3 2.2-4.6 4.5-4.6s4 1.6 4.5 4.6M12.5 19c.5-3 2.2-4.6 4.5-4.6s4 1.6 4.5 4.6" stroke-linecap="round"/><path d="M7.5 17c.6-3.4 2.4-5.2 4.5-5.2s3.9 1.8 4.5 5.2" fill="#e23b2e" stroke-linecap="round"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.8" stroke-linejoin="round"><path d="M2.5 6c3.2-1.6 6.3-1.6 9.5 0v13c-3.2-1.6-6.3-1.6-9.5 0z" fill="#fff"/><path d="M21.5 6c-3.2-1.6-6.3-1.6-9.5 0v13c3.2-1.6 6.3-1.6 9.5 0z" fill="#ffc93c"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7.5l7-3 7 3-7 3z" fill="#e23b2e"/><path d="M5 9v4.5c0 1.3 2.2 2.5 5 2.5s5-1.2 5-2.5V9" fill="#fff"/><rect x="15" y="12" width="6" height="8" rx="1.2" fill="#dcefff"/><circle cx="18" cy="15" r="1.2"/><path d="M16.2 18.5c.4-1 1-1.4 1.8-1.4s1.4.4 1.8 1.4" stroke-linecap="round"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="3" width="15" height="18" rx="2" fill="#1d4f91"/><path d="M12 7.5l1.4 2.9 3.2.5-2.3 2.2.5 3.2-2.8-1.5-2.8 1.5.5-3.2-2.3-2.2 3.2-.5z" fill="#ffc93c" stroke="#ffc93c"/></svg>'
+};
+/* posisi dalam % lebar (x) dan % tinggi (y) layar 16:9 */
+const R1 = 31, NW = 16.8, NH = 17.5;
+const row1 = [
+  {n:1, t:"Cover", i:"cover", go:"Cover", x:3},
+  {n:2, t:"Daftar Isi", i:"list", go:"Daftar Isi", x:22.3},
+  {n:3, t:"Kata Pengantar", i:"pencil", go:"Kata Pengantar", x:41.6},
+  {n:4, t:"Cara Penggunaan", i:"gear", go:"Cara Penggunaan", x:60.9},
+  {n:5, t:"Pengenalan Karakter", i:"people", go:"Pengenalan Karakter", x:80.2},
+];
+const flow = document.getElementById("flow");
+let html = "";
+const node = (o, style) => `<button class="node" data-go="${o.go}" style="${style}"><span class="num">${o.n}</span>${ICON[o.i]}<span>${o.t}${o.empty ? '<span class="empty">masih kosong</span>' : ''}</span></button>`;
+row1.forEach((o, k) => {
+  html += node(o, `left:${o.x}%;top:${R1 - NH/2}%;width:${NW}%;height:${NH}%`);
+  if (k < row1.length - 1) html += `<div class="arr h r" style="left:${o.x + NW + .3}%;top:${R1}%;width:${row1[k+1].x - o.x - NW - .9}%"></div>`;
+});
+const vx = 80.2 + NW/2, SUBTOP = 46;
+html += `<div class="arr v" style="left:${vx}%;top:${R1 + NH/2 + 1}%;height:${SUBTOP - (R1 + NH/2 + 1) - 2.2}%"></div>`;
+html += `<div class="sub" style="left:51%;top:${SUBTOP}%;width:46%;height:50%">
+  <div class="sub-h">6 · Subbab I – Keindahan Peduli</div>
+  <div class="items">
+    <button class="node" data-go="CP / ATP"><span class="num">1</span>${ICON.list}<span>CP / ATP</span></button>
+    <button class="node" data-go="Komik"><span class="num">2</span>${ICON.book}<span>Komik</span></button>
+    <button class="node" data-go="Pertanyaan Pemantik"><span class="num">3</span>${ICON.pencil}<span>Pertanyaan Pemantik</span></button>
+  </div></div>`;
+const R2 = 72;
+html += `<div class="arr h l" style="left:${27 + NW + 2 + .5}%;top:${R2}%;width:${51 - 27 - NW - 2 - 1.1}%"></div>`;
+html += node({n:7, t:"Biografi Penulis", i:"user", go:"Biografi Penulis"}, `left:27%;top:${R2 - NH/2}%;width:${NW + 2}%;height:${NH}%`);
+html += `<div class="arr h l" style="left:${3 + NW + .5}%;top:${R2}%;width:${27 - 3 - NW - 1.1}%"></div>`;
+html += node({n:8, t:"Cover Penutup", i:"star", go:"Cover Penutup"}, `left:3%;top:${R2 - NH/2}%;width:${NW}%;height:${NH}%`);
+flow.innerHTML = html;
+
+/* ===== Navigasi layar ===== */
+const screens = [...document.querySelectorAll(".screen")];
+const whereEl = document.getElementById("where");
+const backBtn = document.getElementById("backBtn"), fwdBtn = document.getElementById("fwdBtn");
+let cur = -1, turnTimer = null, sfx = null;
+const KOMIK = screens.findIndex(s => s.id === "scr-komik");
+/* hiasan halaman: bayangan balik, nomor halaman, sudut lipat */
+screens.forEach((sc, k) => {
+  sc.insertAdjacentHTML("beforeend", '<div class="shade"></div><div class="ushade"></div>');
+  if (k === KOMIK) return;
+  if (k > 0 && k < screens.length - 1) sc.insertAdjacentHTML("beforeend", '<div class="pno">' + (k + 1) + '</div>');
+  if (k < screens.length - 1) sc.insertAdjacentHTML("beforeend", '<button class="corner nx" data-go="next" aria-label="Balik ke halaman berikutnya" title="Halaman berikutnya"></button>');
+  if (k > 0) sc.insertAdjacentHTML("beforeend", '<button class="corner pv" data-go="prev" aria-label="Kembali ke halaman sebelumnya" title="Halaman sebelumnya"></button>');
+});
+function paper(){
+  try{
+    sfx = sfx || new (window.AudioContext || window.webkitAudioContext)();
+    const len = Math.floor(sfx.sampleRate * .55), buf = sfx.createBuffer(1, len, sfx.sampleRate), d = buf.getChannelData(0);
+    for (let n = 0; n < len; n++){ const t = n / len; d[n] = (Math.random()*2-1) * Math.pow(Math.sin(Math.PI*t), 1.6) * (0.6 + 0.4*Math.random()); }
+    const src = sfx.createBufferSource(); src.buffer = buf;
+    const bp = sfx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = .7;
+    bp.frequency.setValueAtTime(1800, sfx.currentTime); bp.frequency.linearRampToValueAtTime(4200, sfx.currentTime + .5);
+    const g = sfx.createGain(); g.gain.value = .22;
+    src.connect(bp).connect(g).connect(sfx.destination); src.start();
+  }catch(e){}
+}
+function settle(){
+  clearTimeout(turnTimer);
+  screens.forEach((sc, k) => { sc.classList.remove("turn-fwd","turn-back","under-fwd","under-back","stay"); sc.classList.toggle("on", k === cur); });
+}
+function go(i, animate = true){
+  i = Math.max(0, Math.min(screens.length - 1, i));
+  if (i === cur) return;
+  const from = cur;
+  if (from === KOMIK){ if (window.komikStop) window.komikStop(); try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){} }
+  document.body.classList.toggle("komik-on", i === KOMIK);
+  settle(); cur = i;
+  if (animate && from >= 0){
+    paper();
+    if (i > from){ screens[i].classList.add("on","under-fwd"); screens[from].classList.add("turn-fwd"); }
+    else { screens[from].classList.add("stay","under-back"); screens[i].classList.add("on","turn-back"); }
+    turnTimer = setTimeout(settle, 930);
+  } else settle();
+  const s = screens[i];
+  whereEl.innerHTML = "";
+  const g = document.createElement("span"); g.textContent = s.dataset.group;
+  const sm = document.createElement("small"); sm.textContent = "Halaman " + (i + 1) + " dari " + screens.length;
+  whereEl.append(g, sm);
+  backBtn.disabled = i === 0; fwdBtn.disabled = i === screens.length - 1;
+  try{ if (location.hash !== "#" + slug(s.dataset.name)) history.replaceState(null, "", "#" + slug(s.dataset.name)); }catch(e){}
+}
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+function goName(name){ const k = screens.findIndex(s => s.dataset.name === name); if (k >= 0) go(k); }
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-go]"); if (!b) return;
+  const v = b.dataset.go;
+  if (v === "next") go(cur + 1); else if (v === "prev") go(cur - 1); else if (/^\d+$/.test(v)) go(+v); else goName(v);
+});
+document.getElementById("homeBtn").addEventListener("click", () => goName("Daftar Isi"));
+backBtn.addEventListener("click", () => go(cur - 1));
+fwdBtn.addEventListener("click", () => go(cur + 1));
+document.getElementById("toQBtn").addEventListener("click", e => { e.stopPropagation(); goName("Pertanyaan Pemantik"); });
+window.appIsKomik = () => cur === KOMIK;
+const appEl = document.getElementById("app");
+function exitFull(){ try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){} }
+function toggleFull(){
+  try{
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (appEl.requestFullscreen) appEl.requestFullscreen().catch(() => {});
+  }catch(e){}
+}
+document.getElementById("kFull").addEventListener("click", e => { e.stopPropagation(); toggleFull(); });
+document.getElementById("kExit").addEventListener("click", e => { e.stopPropagation(); exitFull(); go(KOMIK - 1); });
+window.komikEnterFull = () => { try{ if (!document.fullscreenElement && appEl.requestFullscreen) appEl.requestFullscreen().catch(() => {}); }catch(e){} };
+document.addEventListener("keydown", e => {
+  if (cur === KOMIK) return;
+  if (e.key === "ArrowRight"){ e.preventDefault(); go(cur + 1); }
+  else if (e.key === "ArrowLeft"){ e.preventDefault(); go(cur - 1); }
+});
+
+
+
+/* layar penuh untuk seluruh buku (berguna di HP) */
+const fsBtn = document.getElementById("fsBtn");
+if (document.fullscreenEnabled){
+  fsBtn.style.display = "inline-block";
+  fsBtn.addEventListener("click", () => {
+    try{
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen().then(() => { try{ screen.orientation.lock("landscape").catch(() => {}); }catch(e){} }).catch(() => {});
+    }catch(e){}
+  });
+}
+document.getElementById("tipClose").addEventListener("click", () => document.getElementById("rotateTip").classList.add("hide"));
+/* nomor halaman di daftar isi */
+document.querySelectorAll("#flow .node[data-go]").forEach(n => {
+  const k = screens.findIndex(sc => sc.dataset.name === n.dataset.go);
+  if (k >= 0){ const lab = n.lastElementChild; const pg = document.createElement("span"); pg.className = "pg"; pg.textContent = "hal. " + (k + 1); lab.insertBefore(pg, lab.querySelector(".empty")); }
+});
+/* geser jari untuk membalik halaman */
+let tx = null;
+appEl.addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, {passive:true});
+appEl.addEventListener("touchend", e => {
+  if (tx === null || cur === KOMIK) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (dx < -60) go(cur + 1); else if (dx > 60) go(cur - 1);
+}, {passive:true});
+const fromHash = screens.findIndex(s => "#" + slug(s.dataset.name) === location.hash);
+go(fromHash >= 0 ? fromHash : 0, false);
+}
+
+/* ===== Pembaca komik ===== */
+{
+const W = 720, H = 540;
+const PAGES = [
+  { title:"BERBAGI ITU INDAH", panels: [
+    { src:"scene/s01.jpg", box:[44,113,676,470], audio:["audio/01_Narator.mp3"] },
+  ]},
+  { panels: [
+    { src:"scene/s02.jpg", box:[154,63,357,266], audio:["audio/02_Budi.mp3"] },
+    { src:"scene/s03.jpg", box:[363,63,566,266], audio:["audio/03_Siti.mp3"] },
+    { src:"scene/s04.jpg", box:[34,274,237,477], audio:["audio/04_Rani.mp3"] },
+    { src:"scene/s05.jpg", box:[243,274,478,477],audio:["audio/05_Budi.mp3"] },
+    { src:"scene/s06.jpg", box:[484,274,687,477],audio:["audio/06_Siti.mp3"] },
+  ]},
+  { panels: [
+    { src:"scene/s07.jpg", box:[36,55,231,250],   audio:["audio/07_Rani.mp3"] },
+    { src:"scene/s08.jpg", box:[237,55,486,250], audio:["audio/08_Budi.mp3","audio/09_Siti.mp3"] },
+    { src:"scene/s09.jpg", box:[492,55,687,250], audio:["audio/10_Rani.mp3"] },
+    { src:"scene/s10.jpg", box:[35,258,437,484],audio:["audio/11_Andi.mp3"] },
+    { src:"scene/s11.jpg", box:[443,258,687,484],audio:["audio/12_Budi.mp3"] },
+  ]},
+  { panels: [
+    { src:"scene/s12.jpg", box:[114,93,390,272], audio:["audio/13_Andi.mp3"] },
+    { src:"scene/s13.jpg", box:[396,93,605,272], audio:["audio/14_Siti.mp3"] },
+    { src:"scene/s14.jpg", box:[34,290,354,469], audio:["audio/33_Andi.mp3","audio/34_Rani.mp3"] },
+    { src:"scene/s15.jpg", box:[367,290,687,471],audio:["audio/35_Andi.mp3"] },
+  ]},
+  { panels: [
+    { src:"scene/s16.jpg", box:[34,93,354,272],  audio:["audio/15_Narator.mp3","audio/16_Andi.mp3"] },
+    { src:"scene/s17.jpg", box:[367,93,685,272], audio:["audio/17_Budi.mp3","audio/18_Siti.mp3"] },
+    { src:"scene/s18.jpg", box:[34,293,354,473], audio:["audio/19_Andi.mp3"] },
+    { src:"scene/s19.jpg", box:[358,291,684,474],audio:["audio/20_Budi.mp3"] },
+  ]},
+  { panels: [
+    { src:"scene/s20.jpg", box:[34,96,354,276],  audio:["audio/21_Andi.mp3"] },
+    { src:"scene/s21.jpg", box:[367,96,687,276], audio:["audio/22_Andi.mp3","audio/23_Rani.mp3"] },
+    { src:"scene/s22.jpg", box:[34,284,193,443], audio:["audio/24_Andi.mp3"] },
+    { src:"scene/s23.jpg", box:[199,284,358,443],audio:["audio/25_Siti.mp3"] },
+    { src:"scene/s24.jpg", box:[364,284,523,443],audio:["audio/26_Budi.mp3"] },
+    { src:"scene/s25.jpg", box:[529,284,688,443],audio:["audio/27_Rani.mp3"] },
+  ]},
+  { panels: [
+    { src:"scene/s26.jpg", box:[52,96,668,444], audio:["audio/28_Narator.mp3"] },
+  ]},
+  { panels: [
+    { src:"scene/s27.jpg", box:[34,163,247,377], audio:["audio/29_Rani.mp3"] },
+    { src:"scene/s28.jpg", box:[253,163,467,377],audio:["audio/32_Andi.mp3"] },
+    { src:"scene/s29.jpg", box:[473,163,687,377],audio:["audio/30_Budi.mp3","audio/31_Siti.mp3"] },
+  ]},
+];
+
+/* ===== LOGIKA ===== */
+const stage = document.getElementById("stage");
+const focusEl = document.getElementById("focus");
+const dotsEl = document.getElementById("dots");
+const cover = document.getElementById("cover");
+const endEl = document.getElementById("end");
+const hintEl = document.getElementById("hint");
+const HINT = "";
+const pct = (v, t) => (v / t * 100) + "%";
+
+const pageEls = PAGES.map((pg, pi) => {
+  const el = document.createElement("div");
+  el.className = "page";
+  if (pg.title){
+    const t = document.createElement("div");
+    t.className = "title"; t.textContent = pg.title;
+    el.appendChild(t);
+  }
+  pg.masks = pg.panels.map((p, qi) => {
+    const im = document.createElement("img");
+    im.className = "panel"; im.src = p.src; im.alt = "Halaman " + (pi + 1) + ", panel " + (qi + 1);
+    im.decoding = "async";
+    Object.assign(im.style, { left:pct(p.box[0],W), top:pct(p.box[1],H), width:pct(p.box[2]-p.box[0],W), height:pct(p.box[3]-p.box[1],H) });
+    el.appendChild(im);
+    const m = document.createElement("div");
+    m.className = "mask";
+    const [x0,y0,x1,y1] = [p.box[0]-3, p.box[1]-3, p.box[2]+3, p.box[3]+3];
+    Object.assign(m.style, { left:pct(x0,W), top:pct(y0,H), width:pct(x1-x0,W), height:pct(y1-y0,H) });
+    el.appendChild(m);
+    return m;
+  });
+  stage.insertBefore(el, focusEl);
+  const d = document.createElement("i"); dotsEl.appendChild(d);
+  return el;
+});
+const dots = [...dotsEl.children];
+
+let page = 0, shown = 0;   // shown = jumlah panel yang sudah tampil di halaman ini
+let started = false, finished = false;
+let player = new Audio();
+let queue = [], token = 0;
+
+function stopAudio(){ token++; player.pause(); focusEl.classList.remove("speaking"); hintEl.textContent = HINT; }
+function playList(list){
+  stopAudio();
+  const my = token; queue = list.slice();
+  const next = () => {
+    if (my !== token) return;
+    if (!queue.length){ focusEl.classList.remove("speaking"); hintEl.textContent = HINT; return; }
+    const file = queue.shift();
+    player = new Audio(file);
+    focusEl.classList.add("speaking");
+    const who = (file.match(/_(\w+)\.mp3$/)||[])[1];
+    player.onended = next;
+    player.onerror = next;          // file belum ada → lewati tanpa error
+    player.play().catch(next);
+  };
+  next();
+}
+
+/* ===== Balik halaman ===== */
+let visiblePage = -1, turnTimer = null, sfx = null;
+const TURN_MS = 950;
+const flapEl = document.getElementById("flap");
+function turnMs(){ return parseFloat(getComputedStyle(stage).getPropertyValue("--td")) * 1000 || 950; }
+function clearTurn(){
+  clearTimeout(turnTimer);
+  flapEl.classList.remove("on","rev");
+  pageEls.forEach((el, i) => {
+    el.classList.remove("turn-fwd","turn-back","under-fwd","under-back","demo");
+    el.classList.toggle("active", i === visiblePage);
+  });
+}
+function paperSound(){
+  try{
+    sfx = sfx || new (window.AudioContext || window.webkitAudioContext)();
+    const len = Math.floor(sfx.sampleRate * .55), buf = sfx.createBuffer(1, len, sfx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++){ const t = i / len; d[i] = (Math.random()*2-1) * Math.pow(Math.sin(Math.PI*t), 1.6) * (0.6 + 0.4*Math.random()); }
+    const src = sfx.createBufferSource(); src.buffer = buf;
+    const bp = sfx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = .7;
+    bp.frequency.setValueAtTime(1800, sfx.currentTime); bp.frequency.linearRampToValueAtTime(4200, sfx.currentTime + .5);
+    const g = sfx.createGain(); g.gain.value = .22;
+    src.connect(bp).connect(g).connect(sfx.destination); src.start();
+  }catch(e){}
+}
+function showPage(to, animate){
+  if (to === visiblePage) return;
+  const from = visiblePage;
+  clearTurn();
+  visiblePage = to;
+  if (!animate || from < 0){ clearTurn(); return; }
+  const a = pageEls[from], b = pageEls[to];
+  paperSound();
+  if (to > from){
+    b.classList.add("active","under-fwd");
+    a.classList.add("turn-fwd");
+  } else {
+    a.classList.add("active","under-back");
+    b.classList.add("active","turn-back");
+  }
+  if (stage.dataset.fx === "sudut"){ void flapEl.offsetWidth; flapEl.classList.add("on"); if (to < from) flapEl.classList.add("rev"); }
+  turnTimer = setTimeout(clearTurn, turnMs() + 30);
+}
+
+function render(animate = true){
+  showPage(page, animate);
+  dots.forEach((d, i) => d.classList.toggle("on", i === page));
+  const pg = PAGES[page];
+  pg.masks.forEach((m, i) => {
+    m.classList.toggle("revealed", i < shown);
+    m.classList.toggle("next", i === shown);
+  });
+  if (shown > 0){
+    const [x0,y0,x1,y1] = pg.panels[shown-1].box;
+    Object.assign(focusEl.style, { left:pct(x0,W), top:pct(y0,H), width:pct(x1-x0,W), height:pct(y1-y0,H) });
+    focusEl.classList.add("on");
+  } else focusEl.classList.remove("on");
+  document.getElementById("prevBtn").disabled = !started || (page === 0 && shown <= 1);
+}
+
+function forward(){
+  if (!started){ start(); return; }
+  if (finished) return;
+  const pg = PAGES[page];
+  if (shown < pg.panels.length){
+    shown++; render();
+    playList(pg.panels[shown-1].audio);
+  } else if (page < PAGES.length - 1){
+    page++; shown = 1; render();
+    playList(PAGES[page].panels[0].audio);
+  } else {
+    stopAudio(); finished = true; endEl.classList.add("show");
+  }
+}
+function back(){
+  if (!started) return;
+  if (finished){ finished = false; endEl.classList.remove("show"); render(); return; }
+  if (shown > 1){ shown--; }
+  else if (page > 0){ page--; shown = PAGES[page].panels.length; }
+  else return;
+  render(); playList(PAGES[page].panels[shown-1].audio);
+}
+function replay(){
+  if (started && shown > 0 && !finished) playList(PAGES[page].panels[shown-1].audio);
+}
+function start(){
+  started = true; cover.classList.add("hide");
+  page = 0; shown = 0; render(false); forward();
+}
+
+stage.addEventListener("click", e => { if (e.target.closest("button")) return; forward(); });
+document.getElementById("startBtn").addEventListener("click", e => { e.stopPropagation(); if (window.komikEnterFull) window.komikEnterFull(); start(); });
+document.getElementById("againBtn").addEventListener("click", e => {
+  e.stopPropagation(); finished = false; endEl.classList.remove("show"); start();
+});
+document.getElementById("nextBtn").addEventListener("click", forward);
+document.getElementById("prevBtn").addEventListener("click", back);
+document.getElementById("replayBtn").addEventListener("click", replay);
+document.addEventListener("keydown", e => {
+  if (!window.appIsKomik || !window.appIsKomik()) return;
+  if (e.target.closest && e.target.closest("button") && (e.key === " " || e.key === "Enter")) return;
+  if (e.key === " " || e.key === "ArrowRight" || e.key === "Enter"){ e.preventDefault(); forward(); }
+  else if (e.key === "ArrowLeft"){ e.preventDefault(); back(); }
+  else if (e.key.toLowerCase() === "r"){ replay(); }
+});
+/* ===== Pilihan efek (untuk membandingkan) ===== */
+const fxBtns = [...document.querySelectorAll("#fxBar button")];
+function setFx(fx){
+  stage.dataset.fx = fx;
+  fxBtns.forEach(b => b.classList.toggle("on", b.dataset.fx === fx));
+  try{ localStorage.setItem("komik-fx", fx); }catch(e){}
+}
+try{ const saved = localStorage.getItem("komik-fx"); if (saved && fxBtns.some(b => b.dataset.fx === saved)) setFx(saved); }catch(e){}
+let demoing = false;
+fxBtns.forEach(b => b.addEventListener("click", e => {
+  e.stopPropagation(); setFx(b.dataset.fx);
+  if (demoing || !started || finished) return;
+  demoing = true;
+  const home = visiblePage < 0 ? 0 : visiblePage;
+  const other = home < PAGES.length - 1 ? home + 1 : home - 1;
+  pageEls[other].classList.add("demo");
+  showPage(other, true); pageEls[other].classList.add("demo");
+  setTimeout(() => {
+    showPage(home, true); pageEls[other].classList.add("demo");
+    setTimeout(() => { pageEls[other].classList.remove("demo"); demoing = false; }, turnMs() + 60);
+  }, turnMs() + 350);
+}));
+
+window.komikStop = stopAudio;
+render();
+}
+</script>
+</body>
+</html>
