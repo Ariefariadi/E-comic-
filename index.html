@@ -167,6 +167,8 @@
   .cp li::before{content:counter(a);width:2.6cqw;height:2.6cqw;border-radius:50%;background:var(--yellow);color:var(--navy);display:grid;place-items:center;
     font-family:"Fredoka",sans-serif;font-weight:700;font-size:clamp(6px,1.4cqw,18px);border:max(2px,.2cqw) solid var(--navy)}
   .cp .go{margin-top:1.4cqw}
+  .cp .card:first-child{display:flex;flex-direction:column;align-items:flex-start}
+  .cp .card:first-child .go{margin-top:auto;padding-top:1.4cqw}
 
   /* Pertanyaan */
   .qs{position:absolute;left:4cqw;right:4cqw;top:10cqw;bottom:2.6cqw;display:flex;flex-direction:column;gap:1.1cqw}
@@ -468,17 +470,18 @@
     <div class="cp">
       <div class="card">
         <h3>Capaian Pembelajaran</h3>
-        <p>Siswa mampu mengidentifikasi makna sila-sila Pancasila dan penerapannya di kehidupan sehari-hari.</p>
-        <p>Siswa mampu menunjukkan perilaku bekerja sama dalam keberagaman suku bangsa, sosial, dan budaya yang mencerminkan persatuan dan kesatuan di lingkungan sekitar.</p>
+        <p>Setelah membaca ini kamu harus bisa mengidentifikasi makna sila-sila Pancasila dan contohnya di kehidupan sehari-hari.</p>
+        <p>Kamu harus mampu menunjukkan perilaku bekerja sama dalam keberagaman suku bangsa, sosial, dan budaya yang mencerminkan persatuan dan kesatuan di lingkungan sekitar.</p>
+        <div class="go"><button class="big-btn" data-go="next">Baca Komik ▶</button></div>
       </div>
       <div class="card atp">
         <h3>Alur Tujuan Pembelajaran</h3>
         <ol>
-          <li>Siswa mampu menjelaskan makna berbagi sebagai bentuk kepedulian sosial.</li>
-          <li>Siswa mampu mengidentifikasi contoh perilaku berbagi dalam kehidupan sehari-hari.</li>
-          <li>Siswa mampu menunjukkan sikap kepedulian dan berbagi kepada teman, guru, maupun lingkungan.</li>
+          <li>Melalui kegiatan membaca komik, kamu mampu mengidentifikasi sedikitnya tiga bentuk kepedulian sosial dengan tepat.</li>
+          <li>Setelah membaca komik, kamu dapat menilai perilaku yang mencerminkan dan tidak mencerminkan kepedulian sosial dengan benar.</li>
+          <li>Setelah membaca komik, kamu dapat mengidentifikasi minimal tiga contoh perilaku berbagi dengan jelas.</li>
+          <li>Setelah membaca komik, kamu mampu menunjukkan minimal dua sikap kepedulian dan berbagi kepada teman, guru, maupun lingkungan.</li>
         </ol>
-        <div class="go"><button class="big-btn" data-go="next">Baca Komik ▶</button></div>
       </div>
     </div>
   </section>
