@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Berbagi Itu Indah – E-Comic</title>
+<meta name="claude:search" content="E-book interaktif bergaya buku untuk anak SD berisi komik bergambar tentang berbagi dan kepedulian. Pembaca membalik halaman, mengklik panel komik untuk memunculkan gambar berikutnya dan mendengar suara tokoh. Ada daftar isi, CP/ATP, pertanyaan, dan biografi penulis. Disebut juga komik digital atau e-comic.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -112,6 +113,15 @@
   .arr.h.r::after{right:-.2cqw;top:50%;transform:translateY(-50%);border-width:.8cqw 0 .8cqw 1.2cqw;border-left-color:var(--navy)}
   .arr.h.l::after{left:-.2cqw;top:50%;transform:translateY(-50%);border-width:.8cqw 1.2cqw .8cqw 0;border-right-color:var(--navy)}
   .arr.v::after{bottom:-.2cqw;left:50%;transform:translateX(-50%);border-width:1.2cqw .8cqw 0 .8cqw;border-top-color:var(--navy)}
+  .flow{position:absolute;left:10cqw;right:10cqw;top:10.5cqw;bottom:3cqw;display:flex;flex-direction:column;justify-content:center;gap:.6cqw}
+  .toc-i{display:flex;align-items:baseline;gap:1.2cqw;border:0;background:none;cursor:pointer;text-align:left;padding:.5cqw 1.4cqw;border-radius:1cqw;
+    font-family:"Fredoka",sans-serif;color:var(--navy);font-size:clamp(9px,2.3cqw,30px);font-weight:600;line-height:1.2}
+  .toc-i:hover,.toc-i:focus-visible{background:rgba(255,255,255,.85);outline:none}
+  .toc-i .tn{flex:none;min-width:2.6cqw;color:var(--red);font-weight:700}
+  .toc-i .dots{flex:1;border-bottom:max(2px,.25cqw) dotted #9db8da;transform:translateY(-.4cqw)}
+  .toc-i .tp{flex:none;font-family:"Nunito",sans-serif;font-weight:800;font-size:.7em;color:var(--red)}
+  .toc-i.tsub{padding-left:5.4cqw;font-size:clamp(8px,1.9cqw,25px);font-weight:500}
+  .toc-i.tsub .tn{color:var(--navy)}
   .flow-note{position:absolute;left:4cqw;bottom:2.6cqw;font-size:clamp(6px,1.3cqw,17px);color:var(--muted);font-weight:700}
 
   /* Teks */
@@ -129,7 +139,9 @@
   .empty-card span{font-size:clamp(6px,1.5cqw,20px);font-weight:700}
 
   /* Cara penggunaan */
-  .guide{position:absolute;left:4cqw;right:4cqw;top:9.6cqw;bottom:6.4cqw;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:1.6cqw}
+  .guide{position:absolute;left:4cqw;right:4cqw;top:9.6cqw;bottom:3cqw;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:1.4cqw}
+  .g.tip{background:#fff6d6;border-style:dashed;align-items:center;justify-content:center;text-align:center}
+  .g.tip p{color:var(--navy)}
   .g{background:#fff;border:max(2px,.25cqw) solid var(--navy);border-radius:1.8cqw;box-shadow:0 .5cqw 0 rgba(29,79,145,.18);padding:1.6cqw;display:flex;gap:1.2cqw;align-items:flex-start}
   .g b{flex:none;width:4.2cqw;height:4.2cqw;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;
     font-family:"Fredoka",sans-serif;font-size:clamp(6px,2.2cqw,30px)}
@@ -172,6 +184,8 @@
 
   /* Pertanyaan */
   .qs{position:absolute;left:4cqw;right:4cqw;top:10cqw;bottom:2.6cqw;display:flex;flex-direction:column;gap:1.1cqw}
+  .qs.qs3{top:12cqw;bottom:6cqw;gap:2cqw}
+  .qs.qs3 .q p{font-size:clamp(6px,2cqw,26px)}
   .q{flex:1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1.6cqw;background:#fff;border:max(2px,.25cqw) solid var(--navy);border-radius:1.6cqw;
     padding:.6cqw 2cqw .6cqw 1cqw;box-shadow:0 .4cqw 0 rgba(29,79,145,.18)}
   .q b{width:4.4cqw;height:4.4cqw;border-radius:50%;display:grid;place-items:center;font-family:"Fredoka",sans-serif;font-size:clamp(6px,2.2cqw,30px);
@@ -199,8 +213,17 @@
   .k-btn svg{width:55%;height:55%}
   .k-btn:disabled{opacity:.25;cursor:default}
   .k-exit{left:1.6cqw;top:1.6cqw} .k-full{right:1.6cqw;top:1.6cqw}
-  .k-prev{left:1.6cqw;bottom:1.6cqw} .k-replay{right:1.6cqw;bottom:1.6cqw}
+  .k-big{width:auto;height:auto;border-radius:999px;display:flex;align-items:center;gap:.5em;padding:.55em 1.1em;opacity:1;
+    font-family:"Fredoka",sans-serif;font-weight:600;font-size:clamp(12px,1.7cqw,22px);background:#fff;color:var(--navy);box-shadow:0 .35cqw 0 rgba(0,0,0,.35)}
+  .k-big svg{width:1.3em;height:1.3em}
+  .k-big:hover,.k-big:focus-visible{background:#fff6d6}
+  .k-next{background:var(--red);color:#fff}
+  .k-next:hover,.k-next:focus-visible{background:#ff5a4c}
+  .k-prev{left:1.6cqw;bottom:1cqw} .k-next{right:1.6cqw;bottom:1cqw} .k-replay{left:50%;transform:translateX(-50%);bottom:1cqw}
+  .komik{align-items:flex-start}
+  .komik .stage-box{height:calc(100% - max(52px,6.4cqw))}
   .k-hidden{display:none}
+  .page .cpno{position:absolute;right:2.6%;bottom:.9%;font-family:"Fredoka",sans-serif;font-weight:600;font-size:clamp(8px,2cqw,20px);color:#555;z-index:2}
   body.komik-on .nav{visibility:hidden}
   .app:fullscreen{border-radius:0;box-shadow:none;perspective:none;width:100vw;height:100vh;aspect-ratio:auto;max-width:none}
   .app:fullscreen .screen:not(#scr-komik){display:none}
@@ -340,8 +363,8 @@
     .q{padding:.4cqw 1.6cqw .4cqw .8cqw;gap:1.2cqw}
     .q b{width:max(20px,4cqw);height:max(20px,4cqw);font-size:max(11px,2cqw)}
     .q p{font-size:max(11px,1.5cqw);line-height:1.3}
-    /* Cara penggunaan: 2 kolom x 3 baris */
-    .guide{left:3cqw;right:3cqw;top:8.4cqw;bottom:6cqw;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,1fr);gap:1cqw}
+    /* Cara penggunaan: 2 kolom x 4 baris */
+    .guide{left:3cqw;right:3cqw;top:8.4cqw;bottom:1.8cqw;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,1fr);gap:1cqw}
     .g{padding:.8cqw 1.2cqw;gap:1cqw;align-items:center}
     .g b{width:max(20px,3.4cqw);height:max(20px,3.4cqw);font-size:max(11px,1.9cqw)}
     .g h4{font-size:max(11.5px,1.75cqw);margin:0 0 .3cqw}
@@ -426,7 +449,7 @@
 
   <!-- 2. DAFTAR ISI -->
   <section class="screen scr-bg" data-name="Daftar Isi" data-group="Daftar Isi">
-    <div class="head"><span class="ribbon">Daftar Isi</span><span class="tag">Klik kotak untuk membuka halamannya</span></div>
+    <div class="head"><span class="ribbon">Daftar Isi</span><span class="tag">Klik judul untuk membuka halamannya</span></div>
     <div class="flow" id="flow"></div>
     
   </section>
@@ -434,14 +457,13 @@
   <!-- 3. KATA PENGANTAR -->
   <section class="screen scr-bg scr-kp" data-name="Kata Pengantar" data-group="Kata Pengantar">
     <div class="head"><span class="ribbon">Kata Pengantar</span></div>
-    <div class="side-pic" style="left:4cqw;top:10cqw;width:30cqw;bottom:3cqw"><img src="scene/k28.jpg" alt="Rani, Andi, Siti, dan Budi mengerjakan poster bersama"></div>
+    <div class="side-pic" style="left:4cqw;top:10cqw;width:30cqw;bottom:3cqw"><img src="scene/k16.jpg" alt="Andi dan Rani tersenyum setelah berbagi pensil warna"></div>
     <div class="card text-card" style="left:37cqw;right:4cqw;top:10cqw;bottom:3cqw">
-      <p class="hello">Halo, teman-teman merdeka!</p>
-      <p>Selamat datang di E-Comic tentang gotong royong! Melalui komik digital ini, teman-teman akan diajak mengikuti cerita yang menarik dan belajar tentang pentingnya gotong royong serta kepedulian terhadap sesama.</p>
+      <p class="hello">Halo, teman-teman.</p>
+      <p>Selamat datang di <i>E-Comic</i> Keindahan Peduli!</p>
       <p>Dalam komik ini, teman-teman akan belajar bagaimana cara membantu orang lain, bekerja sama, menghargai perasaan teman, dan peduli terhadap keadaan di sekitar kita. Teman-teman juga akan diajak memahami bahwa setiap orang membutuhkan bantuan dan perhatian dari orang lain.</p>
-      <p>Yuk, baca ceritanya dengan saksama, pahami setiap kejadian, dan temukan pelajaran berharga di dalamnya! Setelah membaca komik ini, diharapkan teman-teman dapat menerapkan sikap gotong royong dan peduli terhadap sesama, baik di rumah, di sekolah, maupun di lingkungan masyarakat.</p>
-      <p>Selamat membaca dan belajar!</p>
-      <p class="closing">Jadilah anak yang peduli, suka menolong, dan selalu semangat bergotong royong!</p>
+      <p>Yuk, baca ceritanya dengan saksama, pahami setiap kejadian, dan temukan pelajaran berharga di dalamnya!</p>
+      <p class="closing">Selamat membaca dan belajar!</p>
     </div>
   </section>
 
@@ -449,24 +471,35 @@
   <section class="screen scr-bg" data-name="Cara Penggunaan" data-group="Cara Penggunaan">
     <div class="head"><span class="ribbon">Cara Penggunaan</span><span class="tag">Yuk, baca petunjuknya dulu!</span></div>
     <div class="guide">
-      <div class="g"><b>1</b><div><h4>Balik halaman</h4><p>Klik tombol <em>Berikutnya</em> atau sudut kertas di pojok kanan bawah. Di tablet, geser layar ke kiri.</p></div></div>
-      <div class="g"><b>2</b><div><h4>Kembali ke halaman sebelumnya</h4><p>Klik tombol <em>Sebelumnya</em> atau sudut kertas di pojok kiri bawah. Di tablet, geser layar ke kanan.</p></div></div>
-      <div class="g"><b>3</b><div><h4>Pilih bagian di Daftar Isi</h4><p>Klik tombol <em>Daftar Isi</em>, lalu klik kotak bagian yang ingin kamu buka.</p></div></div>
-      <div class="g"><b>4</b><div><h4>Baca komiknya</h4><p>Klik <em>Mulai Membaca</em>. Setiap kamu klik komik, gambar berikutnya muncul dan tokohnya berbicara.</p></div></div>
-      <div class="g"><b>5</b><div><h4>Tombol kecil di komik</h4><p>◀ gambar sebelumnya &nbsp;·&nbsp; 🔊 dengar lagi &nbsp;·&nbsp; ⛶ layar penuh &nbsp;·&nbsp; ✕ keluar dari komik.</p></div></div>
-      <div class="g"><b>6</b><div><h4>Jawab pertanyaan</h4><p>Setelah membaca, jawab <em>Pertanyaan Pemantik</em> dan diskusikan bersama teman dan guru.</p></div></div>
+      <div class="g"><b>1</b><div><h4>Maju dan mundur</h4><p>Klik tombol panah di bawah: <em>(&gt;)</em> untuk maju, <em>(&lt;)</em> untuk mundur.</p></div></div>
+      <div class="g"><b>2</b><div><h4>Daftar isi</h4><p>Klik judul di <em>Daftar Isi</em> untuk menuju halaman yang dituju.</p></div></div>
+      <div class="g"><b>3</b><div><h4>Mulai membaca</h4><p>Klik <em>Mulai Membaca</em> untuk membaca komik.</p></div></div>
+      <div class="g"><b>4</b><div><h4>Lanjutkan percakapan</h4><p>Klik gambar komik untuk melanjutkan percakapan.</p></div></div>
+      <div class="g"><b>5</b><div><h4>Dengar lagi</h4><p>Klik ikon <em>Speaker</em> 🔊 untuk mendengarkan kembali.</p></div></div>
+      <div class="g"><b>6</b><div><h4>Keluar dari komik</h4><p>Klik tanda <em>X</em> untuk keluar dari komik.</p></div></div>
+      <div class="g"><b>7</b><div><h4>Selesai</h4><p>Klik <em>Lanjut ke Pertanyaan</em> untuk mengakhiri.</p></div></div>
+      <div class="g tip"><p>Nyalakan speaker atau pakai earphone supaya suara tokoh terdengar jelas.</p></div>
     </div>
-    <div class="guide-tip">Nyalakan speaker atau pakai earphone supaya suara tokoh terdengar jelas.</div>
   </section>
 
-  <!-- 5. PENGENALAN KARAKTER -->
-  <section class="screen" data-name="Pengenalan Karakter" data-group="Pengenalan Karakter">
-    <img class="full-img" src="media/karakter.jpg" alt="Kenalan dengan para karakter: Siti, Budi, Rani, dan Andi">
+  <!-- 5. AYO KENALI PARA TOKOH -->
+  <section class="screen" data-name="Ayo Kenali Para Tokoh" data-group="Ayo Kenali Para Tokoh">
+    <img class="full-img" src="media/karakter.jpg" alt="Ayo kenali para tokoh: Siti, Budi, Rani, dan Andi">
+  </section>
+
+  <!-- 6a. SUBBAB I: PERTANYAAN PEMANTIK -->
+  <section class="screen scr-bg" data-name="Pertanyaan Pemantik" data-group="Subbab I · Keindahan Peduli">
+    <div class="head"><span class="ribbon">Pertanyaan Pemantik</span><span class="tag">Sebelum membaca, yuk tebak dulu!</span></div>
+    <div class="qs qs3">
+      <div class="q"><b>1</b><p>Siapakah kira-kira yang akan menunjukkan sifat kepedulian yang paling besar?</p></div>
+      <div class="q"><b>2</b><p>Apakah kamu bisa menebak siapa yang perlu bantuan?</p></div>
+      <div class="q"><b>3</b><p>Bagaimanakah kepedulian yang ada di bayangan kalian?</p></div>
+    </div>
   </section>
 
   <!-- 6. SUBBAB I: CP / ATP -->
   <section class="screen scr-bg" data-name="CP / ATP" data-group="Subbab I · Keindahan Peduli">
-    <div class="head"><span class="ribbon">Subbab I · Keindahan Peduli</span><span class="tag">1 · CP / ATP</span></div>
+    <div class="head"><span class="ribbon">Subbab I · Keindahan Peduli</span><span class="tag">2 · CP / ATP</span></div>
     <div class="cp">
       <div class="card">
         <h3>Capaian Pembelajaran</h3>
@@ -501,7 +534,7 @@
             <p>Berbagi bukan hanya tentang memberikan barang, tetapi juga tentang kepedulian dan kemauan untuk membantu sesama.</p>
             <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
               <button class="btn-start" id="againBtn" style="background:#fff;color:#1d4f91;box-shadow:0 6px 0 #9db8da">↺ Baca Lagi</button>
-              <button class="btn-start" id="toQBtn">Lanjut: Pertanyaan ▶</button>
+              <button class="btn-start" id="toQBtn">Lanjut ke Pertanyaan ▶</button>
             </div>
           </div>
           <div id="flap"></div>
@@ -510,15 +543,16 @@
       </div>
       <button class="k-btn k-exit" id="kExit" aria-label="Keluar dari komik" title="Keluar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button class="k-btn k-full" id="kFull" aria-label="Layar penuh" title="Layar penuh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      <button class="k-btn k-prev" id="prevBtn" aria-label="Panel sebelumnya" title="Kembali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <button class="k-btn k-replay" id="replayBtn" aria-label="Putar ulang suara" title="Ulangi suara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg></button>
+      <button class="k-btn k-prev k-big" id="prevBtn" aria-label="Panel sebelumnya" title="Kembali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Kembali</span></button>
+      <button class="k-btn k-replay k-big" id="replayBtn" aria-label="Putar ulang suara" title="Dengar lagi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg><span>Dengar lagi</span></button>
+      <button class="k-btn k-next k-big" id="kNext" aria-label="Panel berikutnya" title="Lanjut"><span>Lanjut</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
       <div class="k-hidden"><button id="nextBtn"></button><div id="dots"></div><div id="hint"></div></div>
     </div>
   </section>
 
-  <!-- 8. SUBBAB I: PERTANYAAN PEMANTIK -->
-  <section class="screen scr-bg" data-name="Pertanyaan Pemantik" data-group="Subbab I · Keindahan Peduli">
-    <div class="head"><span class="ribbon">Pertanyaan Pemantik</span><span class="tag">Yuk, pikirkan dan diskusikan!</span></div>
+  <!-- 8. SUBBAB I: PERTANYAAN PENDUKUNG -->
+  <section class="screen scr-bg" data-name="Pertanyaan Pendukung" data-group="Subbab I · Keindahan Peduli">
+    <div class="head"><span class="ribbon">Pertanyaan Pendukung</span><span class="tag">Yuk, pikirkan dan diskusikan!</span></div>
     <div class="qs">
       <div class="q"><b>1</b><p>Pernahkah kalian melihat teman yang tidak memiliki perlengkapan sekolah selengkap teman-temannya? Bagaimana sikap kalian terhadap teman tersebut?</p></div>
       <div class="q"><b>2</b><p>Bagaimana perasaan kalian jika diejek oleh teman karena tidak memiliki barang seperti yang dimiliki orang lain?</p></div>
@@ -561,48 +595,16 @@
 
 <script>
 {
-/* ===== Flowchart daftar isi ===== */
-const ICON = {
-  cover:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="#dcefff"/><path d="M3 16l5-5 4 4 3-3 6 6" stroke-linecap="round"/><circle cx="16" cy="8.5" r="1.6" fill="#ffc93c"/></svg>',
-  list:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" fill="#fff"/><path d="M9 8.5h8M9 12h8M9 15.5h8"/><circle cx="6.6" cy="8.5" r=".6" fill="#1d4f91"/><circle cx="6.6" cy="12" r=".6" fill="#1d4f91"/><circle cx="6.6" cy="15.5" r=".6" fill="#1d4f91"/></svg>',
-  pencil:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3.5h10l4 4v13H5z" fill="#fff"/><path d="M8 10h7M8 13.5h5"/><path d="M13.5 19.5l7-7 1.6 1.6-7 7-2.2.6z" fill="#ffc93c"/></svg>',
-  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.8" stroke-linejoin="round"><path d="M3 17c3-1.4 6-1.4 9 0 3-1.4 6-1.4 9 0v3c-3-1.4-6-1.4-9 0-3-1.4-6-1.4-9 0z" fill="#dcefff"/><circle cx="12" cy="8.5" r="3.2" fill="#ffc93c"/><path d="M12 3v1.6M12 12.4V14M7.5 8.5h1.6M15 8.5h1.6M8.9 5.4l1.1 1.1M14 10.5l1.1 1.1M8.9 11.6l1.1-1.1M14 6.5l1.1-1.1" stroke-linecap="round"/></svg>',
-  people:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.6"><circle cx="7" cy="9" r="2.6" fill="#ffc93c"/><circle cx="17" cy="9" r="2.6" fill="#ffc93c"/><circle cx="12" cy="7.5" r="2.8" fill="#fff"/><path d="M2.5 19c.5-3 2.2-4.6 4.5-4.6s4 1.6 4.5 4.6M12.5 19c.5-3 2.2-4.6 4.5-4.6s4 1.6 4.5 4.6" stroke-linecap="round"/><path d="M7.5 17c.6-3.4 2.4-5.2 4.5-5.2s3.9 1.8 4.5 5.2" fill="#e23b2e" stroke-linecap="round"/></svg>',
-  book:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.8" stroke-linejoin="round"><path d="M2.5 6c3.2-1.6 6.3-1.6 9.5 0v13c-3.2-1.6-6.3-1.6-9.5 0z" fill="#fff"/><path d="M21.5 6c-3.2-1.6-6.3-1.6-9.5 0v13c3.2-1.6 6.3-1.6 9.5 0z" fill="#ffc93c"/></svg>',
-  user:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7.5l7-3 7 3-7 3z" fill="#e23b2e"/><path d="M5 9v4.5c0 1.3 2.2 2.5 5 2.5s5-1.2 5-2.5V9" fill="#fff"/><rect x="15" y="12" width="6" height="8" rx="1.2" fill="#dcefff"/><circle cx="18" cy="15" r="1.2"/><path d="M16.2 18.5c.4-1 1-1.4 1.8-1.4s1.4.4 1.8 1.4" stroke-linecap="round"/></svg>',
-  star:'<svg viewBox="0 0 24 24" fill="none" stroke="#1d4f91" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="3" width="15" height="18" rx="2" fill="#1d4f91"/><path d="M12 7.5l1.4 2.9 3.2.5-2.3 2.2.5 3.2-2.8-1.5-2.8 1.5.5-3.2-2.3-2.2 3.2-.5z" fill="#ffc93c" stroke="#ffc93c"/></svg>'
-};
-/* posisi dalam % lebar (x) dan % tinggi (y) layar 16:9 */
-const R1 = 31, NW = 16.8, NH = 17.5;
-const row1 = [
-  {n:1, t:"Cover", i:"cover", go:"Cover", x:3},
-  {n:2, t:"Daftar Isi", i:"list", go:"Daftar Isi", x:22.3},
-  {n:3, t:"Kata Pengantar", i:"pencil", go:"Kata Pengantar", x:41.6},
-  {n:4, t:"Cara Penggunaan", i:"gear", go:"Cara Penggunaan", x:60.9},
-  {n:5, t:"Pengenalan Karakter", i:"people", go:"Pengenalan Karakter", x:80.2},
+/* ===== Daftar isi bernomor ===== */
+const TOC = [
+  {t:"Kata Pengantar"}, {t:"Cara Penggunaan"}, {t:"Ayo Kenali Para Tokoh"},
+  {t:"Subbab 1 – Keindahan Peduli", go:"Pertanyaan Pemantik", sub:["Pertanyaan Pemantik","CP / ATP","Komik","Pertanyaan Pendukung"]},
+  {t:"Biografi Penulis"}, {t:"Cover Penutup"}
 ];
 const flow = document.getElementById("flow");
-let html = "";
-const node = (o, style) => `<button class="node" data-go="${o.go}" style="${style}"><span class="num">${o.n}</span>${ICON[o.i]}<span>${o.t}${o.empty ? '<span class="empty">masih kosong</span>' : ''}</span></button>`;
-row1.forEach((o, k) => {
-  html += node(o, `left:${o.x}%;top:${R1 - NH/2}%;width:${NW}%;height:${NH}%`);
-  if (k < row1.length - 1) html += `<div class="arr h r" style="left:${o.x + NW + .3}%;top:${R1}%;width:${row1[k+1].x - o.x - NW - .9}%"></div>`;
-});
-const vx = 80.2 + NW/2, SUBTOP = 46;
-html += `<div class="arr v" style="left:${vx}%;top:${R1 + NH/2 + 1}%;height:${SUBTOP - (R1 + NH/2 + 1) - 2.2}%"></div>`;
-html += `<div class="sub" style="left:51%;top:${SUBTOP}%;width:46%;height:50%">
-  <div class="sub-h">6 · Subbab I – Keindahan Peduli</div>
-  <div class="items">
-    <button class="node" data-go="CP / ATP"><span class="num">1</span>${ICON.list}<span>CP / ATP</span></button>
-    <button class="node" data-go="Komik"><span class="num">2</span>${ICON.book}<span>Komik</span></button>
-    <button class="node" data-go="Pertanyaan Pemantik"><span class="num">3</span>${ICON.pencil}<span>Pertanyaan Pemantik</span></button>
-  </div></div>`;
-const R2 = 72;
-html += `<div class="arr h l" style="left:${27 + NW + 2 + .5}%;top:${R2}%;width:${51 - 27 - NW - 2 - 1.1}%"></div>`;
-html += node({n:7, t:"Biografi Penulis", i:"user", go:"Biografi Penulis"}, `left:27%;top:${R2 - NH/2}%;width:${NW + 2}%;height:${NH}%`);
-html += `<div class="arr h l" style="left:${3 + NW + .5}%;top:${R2}%;width:${27 - 3 - NW - 1.1}%"></div>`;
-html += node({n:8, t:"Cover Penutup", i:"star", go:"Cover Penutup"}, `left:3%;top:${R2 - NH/2}%;width:${NW}%;height:${NH}%`);
-flow.innerHTML = html;
+const li = (num, t, go, cls) => `<button class="toc-i ${cls}" data-go="${go}"><span class="tn">${num}</span><span class="tt">${t}</span><span class="dots"></span><span class="tp" data-pg="${go}"></span></button>`;
+flow.innerHTML = TOC.map((o, k) => li((k + 1) + ".", o.t, o.go || o.t, "main") +
+  (o.sub ? o.sub.map((x, j) => li("abcd"[j] + ".", x, x, "tsub")).join("") : "")).join("");
 
 /* ===== Navigasi layar ===== */
 const screens = [...document.querySelectorAll(".screen")];
@@ -665,7 +667,7 @@ document.addEventListener("click", e => {
 document.getElementById("homeBtn").addEventListener("click", () => goName("Daftar Isi"));
 backBtn.addEventListener("click", () => go(cur - 1));
 fwdBtn.addEventListener("click", () => go(cur + 1));
-document.getElementById("toQBtn").addEventListener("click", e => { e.stopPropagation(); goName("Pertanyaan Pemantik"); });
+document.getElementById("toQBtn").addEventListener("click", e => { e.stopPropagation(); goName("Pertanyaan Pendukung"); });
 window.appIsKomik = () => cur === KOMIK;
 const appEl = document.getElementById("app");
 function exitFull(){ try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){} }
@@ -699,9 +701,9 @@ if (document.fullscreenEnabled){
 }
 document.getElementById("tipClose").addEventListener("click", () => document.getElementById("rotateTip").classList.add("hide"));
 /* nomor halaman di daftar isi */
-document.querySelectorAll("#flow .node[data-go]").forEach(n => {
-  const k = screens.findIndex(sc => sc.dataset.name === n.dataset.go);
-  if (k >= 0){ const lab = n.lastElementChild; const pg = document.createElement("span"); pg.className = "pg"; pg.textContent = "hal. " + (k + 1); lab.insertBefore(pg, lab.querySelector(".empty")); }
+document.querySelectorAll("#flow [data-pg]").forEach(n => {
+  const k = screens.findIndex(sc => sc.dataset.name === n.dataset.pg);
+  if (k >= 0) n.textContent = "hal. " + (k + 1);
 });
 /* geser jari untuk membalik halaman */
 let tx = null, ty = null;
@@ -808,6 +810,7 @@ const pageEls = PAGES.map((pg, pi) => {
     el.appendChild(m);
     return m;
   });
+  const no = document.createElement("div"); no.className = "cpno"; no.textContent = pi + 1; el.appendChild(no);
   stage.insertBefore(el, focusEl);
   const d = document.createElement("i"); dotsEl.appendChild(d);
   return el;
@@ -933,8 +936,9 @@ document.getElementById("againBtn").addEventListener("click", e => {
   e.stopPropagation(); finished = false; endEl.classList.remove("show"); start();
 });
 document.getElementById("nextBtn").addEventListener("click", forward);
-document.getElementById("prevBtn").addEventListener("click", back);
-document.getElementById("replayBtn").addEventListener("click", replay);
+document.getElementById("prevBtn").addEventListener("click", e => { e.stopPropagation(); back(); });
+document.getElementById("replayBtn").addEventListener("click", e => { e.stopPropagation(); replay(); });
+document.getElementById("kNext").addEventListener("click", e => { e.stopPropagation(); forward(); });
 document.addEventListener("keydown", e => {
   if (!window.appIsKomik || !window.appIsKomik()) return;
   if (e.target.closest && e.target.closest("button") && (e.key === " " || e.key === "Enter")) return;
