@@ -159,6 +159,9 @@
   .kn-card p{margin:0;font-size:clamp(10px,1.75cqw,24px);font-weight:700;line-height:1.4;color:#24324a}
   .kn-x{position:absolute;right:1cqw;top:1cqw;width:max(24px,3.2cqw);height:max(24px,3.2cqw);border-radius:50%;border:0;background:#eef3fa;color:var(--navy);
     font-size:clamp(10px,1.5cqw,20px);font-weight:800;cursor:pointer}
+  .kp-card{display:flex;flex-direction:column;justify-content:center;padding:2.6cqw 4.4cqw}
+  .kp-card p{font-size:clamp(11px,2.05cqw,27px);line-height:1.55;margin:0 0 1.3cqw}
+  .scr-kp .kp-card .hello{font-size:clamp(16px,2.9cqw,38px);margin-bottom:.8cqw}
   /* Cara penggunaan */
   .guide{position:absolute;left:4cqw;right:4cqw;top:9.6cqw;bottom:3cqw;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:1.4cqw}
   .g.tip{background:#fff6d6;border-style:dashed;align-items:center;justify-content:center;text-align:center}
@@ -366,6 +369,8 @@
     .scr-kp .side-pic{display:none}
     .scr-kp .text-card{left:3cqw !important;right:3cqw !important;top:8.4cqw !important;bottom:2.6cqw !important;padding:2cqw 2.6cqw}
     .text-card p{font-size:max(10.5px,1.38cqw);line-height:1.38;margin-bottom:.55cqw}
+    .kp-card p{font-size:max(14.5px,2.6cqw);line-height:1.45;margin-bottom:1.2cqw}
+    .kp-card .hello{font-size:max(17px,3.3cqw)}
     .text-card .hello{font-size:max(13px,2cqw)}
     .author{left:3cqw;top:9cqw;width:13cqw}
     .author figcaption{font-size:max(10px,1.6cqw);white-space:normal;text-align:center}
@@ -405,6 +410,7 @@
     .head .ribbon{font-size:max(11px,2.5cqw);padding:.3cqw 1.6cqw}
     .scr-kp .text-card,.scr-bio .text-card{top:7cqw !important;bottom:1.8cqw !important;padding:1.4cqw 2cqw}
     .text-card p{font-size:max(10px,1.38cqw);line-height:1.32;margin-bottom:.4cqw}
+    .kp-card p{font-size:max(13.5px,2.6cqw);line-height:1.4;margin-bottom:.9cqw}
     .text-card .hello{font-size:max(12px,2cqw);margin-bottom:.3cqw}
     .cp,.qs{top:7cqw;bottom:1.8cqw}
     .cp .card{padding:1.2cqw 1.6cqw}
@@ -478,8 +484,8 @@
   <!-- 3. KATA PENGANTAR -->
   <section class="screen scr-bg scr-kp" data-name="Kata Pengantar" data-group="Kata Pengantar">
     <div class="head"><span class="ribbon">Kata Pengantar</span></div>
-    <div class="side-pic" style="left:4cqw;top:10cqw;width:30cqw;bottom:3cqw"><img src="scene/k16.jpg" alt="Andi dan Rani tersenyum setelah berbagi pensil warna"></div>
-    <div class="card text-card" style="left:37cqw;right:4cqw;top:10cqw;bottom:3cqw">
+    
+    <div class="card text-card kp-card" style="left:10cqw;right:10cqw;top:10.5cqw;bottom:4cqw">
       <p class="hello">Halo, teman-teman.</p>
       <p>Selamat datang di <i>E-Comic</i> Keindahan Peduli!</p>
       <p>Dalam komik ini, teman-teman akan belajar bagaimana cara membantu orang lain, bekerja sama, menghargai perasaan teman, dan peduli terhadap keadaan di sekitar kita. Teman-teman juga akan diajak memahami bahwa setiap orang membutuhkan bantuan dan perhatian dari orang lain.</p>
