@@ -248,7 +248,14 @@
   .komik .stage-box{height:calc(100% - max(52px,6.4cqw))}
   .k-hidden{display:none}
   .page .cpno{position:absolute;right:2.6%;bottom:.9%;font-family:"Fredoka",sans-serif;font-weight:600;font-size:clamp(8px,2cqw,20px);color:#555;z-index:2}
-  body.komik-on .nav{visibility:hidden}
+  /* komik layar penuh di halaman buku, navigasi di bawah buku */
+  .komik{padding:0 !important;background:var(--paper)}
+  .komik .stage-box{height:100% !important}
+  #scr-komik .stage{box-shadow:none;border-radius:0}
+  .k-prev,.k-next,.k-replay,.k-full{display:none !important}
+  .k-exit{background:var(--navy) !important;opacity:.85}
+  #replayNav{display:none}
+  body.komik-on #replayNav{display:inline-flex;align-items:center;gap:6px}
   .app:fullscreen{border-radius:0;box-shadow:none;perspective:none;width:100vw;height:100vh;aspect-ratio:auto;max-width:none}
   .app:fullscreen .screen:not(#scr-komik){display:none}
 
@@ -434,6 +441,7 @@
     .nav button{min-height:38px;padding:4px 14px;font-size:14px}
     .nav .where{font-size:13px}
     .nav .where small{display:none}
+    #replayNav .lbl{display:none}
   }
   @media (max-width:700px){
     body{padding:8px}
@@ -621,6 +629,7 @@
   <button id="homeBtn" aria-label="Daftar isi">☰ <span class="home-lbl">Daftar Isi</span></button>
   <button id="backBtn" aria-label="Halaman sebelumnya">◀<span class="lbl"> Sebelumnya</span></button>
   <div class="where" id="where"></div>
+  <button id="replayNav" aria-label="Dengar lagi suara panel ini">🔊<span class="lbl"> Dengar lagi</span></button>
   <button id="fsBtn" class="fs-btn" aria-label="Layar penuh" title="Layar penuh">⛶</button>
   <button id="fwdBtn" class="primary" aria-label="Halaman berikutnya"><span class="lbl">Berikutnya </span>▶</button>
 </nav>
@@ -699,8 +708,14 @@ document.addEventListener("click", e => {
   if (v === "next") go(cur + 1); else if (v === "prev") go(cur - 1); else if (/^\d+$/.test(v)) go(+v); else goName(v);
 });
 document.getElementById("homeBtn").addEventListener("click", () => goName("Daftar Isi"));
-backBtn.addEventListener("click", () => go(cur - 1));
-fwdBtn.addEventListener("click", () => go(cur + 1));
+backBtn.addEventListener("click", () => { if (cur === KOMIK && window.komikNav && window.komikNav.back()) return; go(cur - 1); });
+fwdBtn.addEventListener("click", () => { if (cur === KOMIK && window.komikNav && window.komikNav.fwd()) return; go(cur + 1); });
+document.getElementById("replayNav").addEventListener("click", () => { if (window.komikNav) window.komikNav.replay(); });
+window.komikWhere = n => {
+  if (cur !== KOMIK) return;
+  const sm = whereEl.querySelector("small");
+  if (sm) sm.textContent = n ? "Komik · halaman " + n + " dari 12" : "Halaman " + (cur + 1) + " dari " + screens.length;
+};
 document.getElementById("toQBtn").addEventListener("click", e => { e.stopPropagation(); goName("Pertanyaan Pendukung"); });
 window.appIsKomik = () => cur === KOMIK;
 const appEl = document.getElementById("app");
@@ -713,7 +728,7 @@ function toggleFull(){
 }
 document.getElementById("kFull").addEventListener("click", e => { e.stopPropagation(); toggleFull(); });
 document.getElementById("kExit").addEventListener("click", e => { e.stopPropagation(); exitFull(); go(KOMIK - 1); });
-window.komikEnterFull = () => { try{ if (!document.fullscreenElement && appEl.requestFullscreen) appEl.requestFullscreen().catch(() => {}); }catch(e){} };
+window.komikEnterFull = () => { try{ const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => {}); }catch(e){} };
 document.addEventListener("keydown", e => {
   if (cur === KOMIK) return;
   if (e.key === "ArrowRight"){ e.preventDefault(); go(cur + 1); }
@@ -960,6 +975,7 @@ function render(animate = true){
     focusEl.classList.add("on");
   } else focusEl.classList.remove("on");
   document.getElementById("prevBtn").disabled = !started || (page === 0 && shown <= 1);
+  if (window.komikWhere) window.komikWhere(started && !finished ? page + 1 : 0);
 }
 
 function forward(){
@@ -1032,6 +1048,11 @@ fxBtns.forEach(b => b.addEventListener("click", e => {
 }));
 
 window.komikStop = stopAudio;
+window.komikNav = {
+  fwd(){ if (finished) return false; forward(); return true; },
+  back(){ if (!started || (!finished && page === 0 && shown <= 1)) return false; back(); return true; },
+  replay(){ replay(); }
+};
 render();
 }
 </script>
