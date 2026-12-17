@@ -432,7 +432,7 @@
   <!-- 3. KATA PENGANTAR -->
   <section class="screen scr-bg scr-kp" data-name="Kata Pengantar" data-group="Kata Pengantar">
     <div class="head"><span class="ribbon">Kata Pengantar</span></div>
-    <div class="side-pic" style="left:4cqw;top:10cqw;width:30cqw;bottom:3cqw"><img src="scene/s26.jpg" alt="Rani, Andi, Siti, dan Budi mengerjakan poster bersama"></div>
+    <div class="side-pic" style="left:4cqw;top:10cqw;width:30cqw;bottom:3cqw"><img src="scene/k28.jpg" alt="Rani, Andi, Siti, dan Budi mengerjakan poster bersama"></div>
     <div class="card text-card" style="left:37cqw;right:4cqw;top:10cqw;bottom:3cqw">
       <p class="hello">Halo, teman-teman merdeka!</p>
       <p>Selamat datang di E-Comic tentang gotong royong! Melalui komik digital ini, teman-teman akan diajak mengikuti cerita yang menarik dan belajar tentang pentingnya gotong royong serta kepedulian terhadap sesama.</p>
@@ -718,49 +718,59 @@ go(fromHash >= 0 ? fromHash : 0, false);
 const W = 720, H = 540;
 const PAGES = [
   { title:"BERBAGI ITU INDAH", panels: [
-    { src:"scene/s01.jpg", box:[44,113,676,470], audio:["audio/01_Narator.mp3"] },
+    { src:"scene/k01.jpg", box:[74,100,646,529], audio:["audio/K01_Narator.mp3"] },
   ]},
   { panels: [
-    { src:"scene/s02.jpg", box:[154,63,357,266], audio:["audio/02_Budi.mp3"] },
-    { src:"scene/s03.jpg", box:[363,63,566,266], audio:["audio/03_Siti.mp3"] },
-    { src:"scene/s04.jpg", box:[34,274,237,477], audio:["audio/04_Rani.mp3"] },
-    { src:"scene/s05.jpg", box:[243,274,478,477],audio:["audio/05_Budi.mp3"] },
-    { src:"scene/s06.jpg", box:[484,274,687,477],audio:["audio/06_Siti.mp3"] },
+    { src:"scene/k02.jpg", box:[34,25,356,266], audio:["audio/K02_Budi.mp3"] },
+    { src:"scene/k03.jpg", box:[364,25,686,266], audio:["audio/K03_Siti.mp3"] },
+    { src:"scene/k04.jpg", box:[34,274,356,515], audio:["audio/K04_Rani.mp3"] },
+    { src:"scene/k05.jpg", box:[364,274,686,515], audio:["audio/K05_Budi.mp3"] },
   ]},
   { panels: [
-    { src:"scene/s07.jpg", box:[36,55,231,250],   audio:["audio/07_Rani.mp3"] },
-    { src:"scene/s08.jpg", box:[237,55,486,250], audio:["audio/08_Budi.mp3","audio/09_Siti.mp3"] },
-    { src:"scene/s09.jpg", box:[492,55,687,250], audio:["audio/10_Rani.mp3"] },
-    { src:"scene/s10.jpg", box:[35,258,437,484],audio:["audio/11_Andi.mp3"] },
-    { src:"scene/s11.jpg", box:[443,258,687,484],audio:["audio/12_Budi.mp3"] },
+    { src:"scene/k06.jpg", box:[34,25,356,266], audio:["audio/K06_Siti.mp3"] },
+    { src:"scene/k07.jpg", box:[364,25,686,266], audio:["audio/K07_Rani.mp3"] },
+    { src:"scene/k08.jpg", box:[34,274,356,515], audio:["audio/K08_1_Budi.mp3","audio/K08_2_Siti.mp3"] },
+    { src:"scene/k09.jpg", box:[364,274,686,515], audio:["audio/K09_Rani.mp3"] },
   ]},
   { panels: [
-    { src:"scene/s12.jpg", box:[114,93,390,272], audio:["audio/13_Andi.mp3"] },
-    { src:"scene/s13.jpg", box:[396,93,605,272], audio:["audio/14_Siti.mp3"] },
-    { src:"scene/s14.jpg", box:[34,290,354,469], audio:["audio/33_Andi.mp3","audio/34_Rani.mp3"] },
-    { src:"scene/s15.jpg", box:[367,290,687,471],audio:["audio/35_Andi.mp3"] },
+    { src:"scene/k10.jpg", box:[44,33,676,507], audio:["audio/K10_Narator.mp3"] },
   ]},
   { panels: [
-    { src:"scene/s16.jpg", box:[34,93,354,272],  audio:["audio/15_Narator.mp3","audio/16_Andi.mp3"] },
-    { src:"scene/s17.jpg", box:[367,93,685,272], audio:["audio/17_Budi.mp3","audio/18_Siti.mp3"] },
-    { src:"scene/s18.jpg", box:[34,293,354,473], audio:["audio/19_Andi.mp3"] },
-    { src:"scene/s19.jpg", box:[358,291,684,474],audio:["audio/20_Budi.mp3"] },
+    { src:"scene/k11.jpg", box:[34,25,356,266], audio:["audio/K11_Andi.mp3"] },
+    { src:"scene/k12.jpg", box:[364,25,686,266], audio:["audio/K12_Budi.mp3"] },
+    { src:"scene/k13.jpg", box:[34,274,356,515], audio:["audio/K13_Andi.mp3"] },
+    { src:"scene/k14.jpg", box:[364,274,686,515], audio:["audio/K14_Siti.mp3"] },
   ]},
   { panels: [
-    { src:"scene/s20.jpg", box:[34,96,354,276],  audio:["audio/21_Andi.mp3"] },
-    { src:"scene/s21.jpg", box:[367,96,687,276], audio:["audio/22_Andi.mp3","audio/23_Rani.mp3"] },
-    { src:"scene/s22.jpg", box:[34,284,193,443], audio:["audio/24_Andi.mp3"] },
-    { src:"scene/s23.jpg", box:[199,284,358,443],audio:["audio/25_Siti.mp3"] },
-    { src:"scene/s24.jpg", box:[364,284,523,443],audio:["audio/26_Budi.mp3"] },
-    { src:"scene/s25.jpg", box:[529,284,688,443],audio:["audio/27_Rani.mp3"] },
+    { src:"scene/k15.jpg", box:[12,42,354,498], audio:["audio/K15_1_Andi.mp3","audio/K15_2_Rani.mp3"] },
+    { src:"scene/k16.jpg", box:[366,42,708,498], audio:["audio/K16_Andi.mp3"] },
   ]},
   { panels: [
-    { src:"scene/s26.jpg", box:[52,96,668,444], audio:["audio/28_Narator.mp3"] },
+    { src:"scene/k17.jpg", box:[44,33,676,507], audio:["audio/K17_Narator.mp3"] },
   ]},
   { panels: [
-    { src:"scene/s27.jpg", box:[34,163,247,377], audio:["audio/29_Rani.mp3"] },
-    { src:"scene/s28.jpg", box:[253,163,467,377],audio:["audio/32_Andi.mp3"] },
-    { src:"scene/s29.jpg", box:[473,163,687,377],audio:["audio/30_Budi.mp3","audio/31_Siti.mp3"] },
+    { src:"scene/k18.jpg", box:[34,25,356,266], audio:["audio/K18_Andi.mp3"] },
+    { src:"scene/k19.jpg", box:[364,25,686,266], audio:["audio/K19_1_Budi.mp3","audio/K19_2_Siti.mp3"] },
+    { src:"scene/k20.jpg", box:[34,274,356,515], audio:["audio/K20_Andi.mp3"] },
+    { src:"scene/k21.jpg", box:[364,274,686,515], audio:["audio/K21_Budi.mp3"] },
+  ]},
+  { panels: [
+    { src:"scene/k22.jpg", box:[34,25,356,266], audio:["audio/K22_Andi.mp3"] },
+    { src:"scene/k23.jpg", box:[364,25,686,266], audio:["audio/K23_1_Andi.mp3","audio/K23_2_Rani.mp3"] },
+    { src:"scene/k24.jpg", box:[34,274,356,515], audio:["audio/K24_Andi.mp3"] },
+    { src:"scene/k25.jpg", box:[364,274,686,515], audio:["audio/K25_Siti.mp3"] },
+  ]},
+  { panels: [
+    { src:"scene/k26.jpg", box:[12,42,354,498], audio:["audio/K26_Budi.mp3"] },
+    { src:"scene/k27.jpg", box:[366,42,708,498], audio:["audio/K27_Rani.mp3"] },
+  ]},
+  { panels: [
+    { src:"scene/k28.jpg", box:[44,33,676,507], audio:["audio/K28_Narator.mp3"] },
+  ]},
+  { panels: [
+    { src:"scene/k29.jpg", box:[34,25,356,266], audio:["audio/K29_Rani.mp3"] },
+    { src:"scene/k30.jpg", box:[364,25,686,266], audio:["audio/K30_1_Budi.mp3","audio/K30_2_Siti.mp3"] },
+    { src:"scene/k31.jpg", box:[199,274,521,515], audio:["audio/K31_Andi.mp3"] },
   ]},
 ];
 
